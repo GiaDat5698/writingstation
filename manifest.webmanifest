@@ -1,7 +1,7 @@
 {
-  "name": "writingstation — Trạm Viết",
-  "short_name": "writingstation",
-  "description": "Local-first writing and reading studio for stories, science papers, and humanities notes.",
+  "name": "Notestory — Trạm Viết",
+  "short_name": "Notestory",
+  "description": "Trạm Viết · Mỗi người một câu chuyện — không gian viết và đọc truyện, khoa học và nhân văn lưu cục bộ.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

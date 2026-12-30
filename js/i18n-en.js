@@ -1,11 +1,13 @@
-/* Lazy-loaded English UI dictionary for writingstation (loaded only when EN is active) */
+/* Lazy-loaded English UI dictionary for Notestory (loaded only when EN is active) */
 
 export const VI_TO_EN = {
   // Brand & Topbar
   'Trạm Viết': 'Writing Station',
-  'writingstation — Trạm Viết': 'writingstation — Writing Station',
-  'writingstation · Trạm Viết': 'writingstation · Writing Station',
-  'Về trang chủ writingstation': 'Go to writingstation home',
+  'Mỗi người một câu chuyện': 'Every voice has a story',
+  'Trạm Viết · Mỗi người một câu chuyện': 'Writing Station · Every voice has a story',
+  'Notestory — Trạm Viết': 'Notestory — Writing Station',
+  'Notestory · Trạm Viết · Mỗi người một câu chuyện': 'Notestory · Writing Station · Every voice has a story',
+  'Về trang chủ Notestory': 'Go to Notestory home',
   'Ẩn/hiện thanh bên': 'Toggle sidebar',
   'Ẩn/hiện thanh bên (Ctrl+\\)': 'Toggle sidebar (Ctrl+\\)',
   'Chọn hoặc quản lý truyện': 'Select or manage stories',
@@ -570,10 +572,10 @@ export const VI_TO_EN = {
   'Gợi ý đọc thử': 'Suggested read',
   'Bản nháp riêng tư': 'Private draft',
   'Mở đầu sẵn': 'Starter draft',
-  'Kho gợi ý writingstation': 'writingstation Picks',
-  'Góc Khoa học writingstation': 'writingstation Science',
-  'Góc Tôn giáo writingstation': 'writingstation Religion',
-  'Góc Xã hội – Nhân văn writingstation': 'writingstation Humanities',
+  'Kho gợi ý Notestory': 'Notestory Picks',
+  'Góc Khoa học Notestory': 'Notestory Science',
+  'Góc Tôn giáo Notestory': 'Notestory Religion',
+  'Góc Xã hội – Nhân văn Notestory': 'Notestory Humanities',
   'Bút danh của bạn': 'Your pen name',
   'Đọc câu chuyện': 'Read story',
   'Viết tiếp': 'Continue writing',
@@ -835,7 +837,7 @@ export const VI_TO_EN = {
   'Lời tựa / Giới thiệu phía sau bìa': 'Back cover blurb',
   'Đôi lời gửi độc giả ở mặt sau cuốn sách...': 'A short note for readers on the back cover...',
   'Câu trích nhỏ / Chữ ký cuối bìa sau': 'Back cover footer / signature',
-  'Ví dụ: writingstation · Ấn bản đầu tiên': 'e.g. writingstation · First Edition',
+  'Ví dụ: Notestory · Ấn bản đầu tiên': 'e.g. Notestory · First Edition',
   'Tên sách': 'Book Title',
   'Trình duyệt hỗ trợ dịch nội bộ (on-device) hoặc trực tuyến.':
     'Your browser supports on-device or online translation.',

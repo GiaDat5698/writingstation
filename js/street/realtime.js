@@ -1,5 +1,5 @@
 /* =====================================================================
-   writingstation — Supabase Realtime WebSocket Client (Zero-Dependency)
+   Notestory — Supabase Realtime WebSocket Client (Zero-Dependency)
    Connects Đường Sách players across devices & browsers using Supabase
    Realtime Broadcast + Presence over the Phoenix Channel v1 protocol.
    Only uses the public publishable key (safe for frontend client code).

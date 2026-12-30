@@ -199,7 +199,7 @@ Ghi chú cho bản nháp: triển khai thêm đoạn hồi ức của Minh và p
       {
         id: story3Id,
         title: 'Mùa Hoa Đào Trên Đỉnh Hoàng Liên',
-        author: 'An Nhiên · writingstation',
+        author: 'An Nhiên · Notestory',
         genre: 'Phiêu lưu',
         tags: ['tây bắc', 'mùa xuân', 'hành trình'],
         color: '#8c3c4b',
@@ -242,7 +242,7 @@ Một bà lão tóc bạc vấn khăn chàm mỉm cười rót ra chén trà m�
       {
         id: story4Id,
         title: 'Tiệm Sách Dưới Tán Phượng Vĩ',
-        author: 'Minh Quân · writingstation',
+        author: 'Minh Quân · Notestory',
         genre: 'Đời thường',
         tags: ['Sài Gòn', 'mùa hè', 'học đường'],
         color: '#2f5d62',
