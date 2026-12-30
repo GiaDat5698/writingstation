@@ -1,6 +1,6 @@
-# Notestory — Mỗi người một câu chuyện
+# writingstation — Trạm Viết
 
-Ứng dụng web viết & chia sẻ câu chuyện cá nhân thuần **HTML / CSS / JavaScript**, lấy tôn chỉ **“Mỗi người một câu chuyện”** — tự do cất tiếng nói, có thể đăng ẩn danh, không chấm điểm sao hay bảng xếp hạng phán xét. Không cần cài đặt hay bước build, chạy trực tiếp trong trình duyệt và lưu dữ liệu cục bộ bằng `localStorage`.
+Ứng dụng web viết & chia sẻ câu chuyện cá nhân thuần **HTML / CSS / JavaScript**, lấy tôn chỉ **“Trạm Viết”** — tự do cất tiếng nói, có thể đăng ẩn danh, không chấm điểm sao hay bảng xếp hạng phán xét. Không cần cài đặt hay bước build, chạy trực tiếp trong trình duyệt và lưu dữ liệu cục bộ bằng `localStorage`.
 
 ## Cách mở nhanh
 
@@ -50,7 +50,7 @@
    - Khu vực **Góc lắng nghe & khích lệ**: gửi lời nhắn theo chương hoặc cả câu chuyện, chọn cảm xúc đồng hành (*Đồng cảm*, *Ấm áp*, *Cảm ơn đã kể*, *Tiếp tục nhé*), phản hồi lồng nhau với nhãn **Người kể**, lọc/sắp xếp và xóa có xác nhận (không chấm điểm sao, không phán xét; tự động lưu trong `localStorage` và bản sao lưu JSON).
    - Kệ **Cùng thể loại có thể bạn thích** ngay dưới bình luận.
 5. **Khám phá & Gợi ý truyện theo thị hiếu**
-   - Tôn chỉ **Mỗi người một câu chuyện** với 3 giá trị **Độc lập · Tự do · Hạnh phúc**: tự làm chủ dữ liệu cục bộ, đăng tự do hoặc ẩn danh (`Người kể ẩn danh`), tắt/mở **Góc lắng nghe & khích lệ** (không chấm điểm sao, không bảng xếp hạng phán xét).
+   - Tôn chỉ **Trạm Viết** với 3 giá trị **Độc lập · Tự do · Hạnh phúc**: tự làm chủ dữ liệu cục bộ, đăng tự do hoặc ẩn danh (`Người kể ẩn danh`), tắt/mở **Góc lắng nghe & khích lệ** (không chấm điểm sao, không bảng xếp hạng phán xét).
    - Chọn **Thị hiếu thể loại của bạn** để ưu tiên gợi ý truyện mới, câu chuyện đã chia sẻ và kệ **Cùng thể loại có thể bạn thích** dưới phần lời nhắn.
 6. **Góc Khoa học – Kỹ thuật (`KH – Kỹ thuật`)**
    - Phân loại rõ định dạng: **Sách KH–KT**, **Bài báo KH–KT**, **Phân tích KH–KT**.

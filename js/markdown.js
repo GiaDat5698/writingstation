@@ -252,7 +252,7 @@ export function buildStoryBookFragment(story, scope, activeChapterId) {
         el('p', { className: 'colophon-blurb', text: story.cover && story.cover.backBlurb ? story.cover.backBlurb : story.synopsis || '' }),
         story.cover && story.cover.backFooter
           ? el('p', { className: 'colophon-footer', text: story.cover.backFooter })
-          : el('p', { className: 'colophon-footer', text: `Notestory · ${displayAuthor(story)}` }),
+          : el('p', { className: 'colophon-footer', text: `writingstation · ${displayAuthor(story)}` }),
       ])
     );
   }

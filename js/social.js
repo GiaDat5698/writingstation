@@ -34,7 +34,7 @@ function saveSocialStore(data) {
 const socialData = loadSocialStore();
 
 function channelKeyForAuthor(authorName) {
-  return String(authorName || 'Notestory').trim().toLowerCase() || 'notestory';
+  return String(authorName || 'writingstation').trim().toLowerCase() || 'writingstation';
 }
 
 function seedNumberFromKey(key, min, span) {
@@ -101,7 +101,7 @@ function buildStoryExcerpt(story) {
         .trim()
         .slice(0, 180)
     : String(story.synopsis || '').slice(0, 180);
-  const parts = [`"${story.title}" — ${author} (on Notestory)`];
+  const parts = [`"${story.title}" — ${author} (on writingstation)`];
   if (snippet) parts.push(`${snippet}${snippet.length >= 180 ? '…' : ''}`);
   return parts.join('\n');
 }
@@ -289,7 +289,7 @@ export function bindSocialEvents() {
     if (!story || !navigator.share) return;
     try {
       await navigator.share({
-        title: `${story.title} — Notestory`,
+        title: `${story.title} — writingstation`,
         text: buildStoryExcerpt(story),
         url: buildStoryShareUrl(story),
       });

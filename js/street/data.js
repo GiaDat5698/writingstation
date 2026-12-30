@@ -241,7 +241,7 @@ export const EVENT_STAGE = {
 };
 
 export const LED_PRESETS = [
-  '✦ CHÚC MỪNG NĂM MỚI · AN KHANG THỊNH VƯỢNG · NOTESTORY ✦',
+  '✦ CHÚC MỪNG NĂM MỚI · AN KHANG THỊNH VƯỢNG · WRITINGSTATION ✦',
   '✦ NGÀY HỘI VĂN HÓA ĐỌC — ĐƯỜNG SÁCH NGUYỄN VĂN BÌNH · TP.HCM ✦',
   '♫ ĐÊM NHẠC ACOUSTIC SÀI GÒN · 19:00 – 21:00 THỨ 7 ♫',
   '🇻🇳 CHÀO MỪNG ĐẾN VỚI ĐƯỜNG SÁCH TP.HCM — KHÔNG GIAN ĐỌC VĂN MINH 🇻🇳',

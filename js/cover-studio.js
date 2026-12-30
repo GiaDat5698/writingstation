@@ -314,7 +314,7 @@ export function renderCoverStudioPreview() {
     store.draftCover.backBlurb.trim() ||
     story.synopsis ||
     '“Mỗi trang sách là một bến đỗ bình yên cho những câu chuyện chưa kịp kể.”';
-  const footer = store.draftCover.backFooter.trim() || `Notestory · ${displayAuthor(story)}`;
+  const footer = store.draftCover.backFooter.trim() || `writingstation · ${displayAuthor(story)}`;
   const spineTitle = store.draftCover.spineText.trim() || story.title;
   const spineStyle = store.draftCover.spineStyle || 'solid';
   const titleFont = COVER_TITLE_FONTS.includes(store.draftCover.titleFont) ? store.draftCover.titleFont : 'default';

@@ -50,11 +50,11 @@ installBtn?.addEventListener('click', async () => {
   deferredInstallPrompt = null;
   installBtn.hidden = true;
   if (choice && choice.outcome === 'accepted') {
-    showToast('Đã cài đặt Notestory lên thiết bị!');
+    showToast('Đã cài đặt writingstation lên thiết bị!');
   }
 });
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   if (installBtn) installBtn.hidden = true;
-  showToast('Notestory đã sẵn sàng như ứng dụng cục bộ!');
+  showToast('writingstation đã sẵn sàng như ứng dụng cục bộ!');
 });

@@ -1,6 +1,6 @@
 {
-  "name": "Notestory — Every voice has a story",
-  "short_name": "Notestory",
+  "name": "writingstation — Trạm Viết",
+  "short_name": "writingstation",
   "description": "Local-first writing and reading studio for stories, science papers, and humanities notes.",
   "start_url": "./",
   "scope": "./",

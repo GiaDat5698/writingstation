@@ -44,7 +44,7 @@ export function createBookCover(story, sizeClass = 'book-cover-card') {
     ? ANONYMOUS_LABEL
     : story.author && story.author.trim()
     ? story.author.trim()
-    : 'Notestory';
+    : 'writingstation';
 
   const rawCoverImg = typeof cover.imageData === 'string' ? cover.imageData : '';
   const customImage =

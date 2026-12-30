@@ -240,8 +240,8 @@ export function applyLanguage(lang, triggerRender = false) {
   try {
     document.documentElement.lang = currentLang;
     document.title = currentLang === 'en'
-      ? 'Notestory — Every voice has a story'
-      : 'Notestory — Mỗi người một câu chuyện';
+      ? 'writingstation — Writing Station'
+      : 'writingstation — Trạm Viết';
     applySubtree(document.body, currentLang);
     applyInputPlaceholders(currentLang);
     updateLangButton();
