@@ -29,9 +29,16 @@ initServerStorageSync(() => {
 // Register Service Worker for offline-first Local App (PWA)
 if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((err) => {
-      console.warn('Service worker registration skipped:', err);
-    });
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then((reg) => {
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) reg.update().catch(() => {});
+        });
+      })
+      .catch((err) => {
+        console.warn('Service worker registration skipped:', err);
+      });
   });
 }
 

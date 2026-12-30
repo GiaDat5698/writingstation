@@ -33,6 +33,9 @@ export function createStreetRealtime({
   let joined = false;
   let status = 'offline';
   let joinRef = null;
+  let lastPongTs = 0;
+  let joinRetryTimer = null;
+  let listenersBound = false;
 
   function nextRef() {
     refCounter += 1;
@@ -64,6 +67,53 @@ export function createStreetRealtime({
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
     }
+    if (joinRetryTimer) {
+      clearTimeout(joinRetryTimer);
+      joinRetryTimer = null;
+    }
+  }
+
+  function handleWakeUp() {
+    if (!shouldRun) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
+      reconnectAttempt = 0;
+      openSocket();
+      return;
+    }
+    if (ws.readyState === WebSocket.OPEN && joined) {
+      if (Date.now() - lastPongTs > 45000) {
+        try {
+          ws.close();
+        } catch {
+          // 'close' handler will reconnect
+        }
+        return;
+      }
+      sendFrame({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: nextRef() });
+      trackPresence();
+      send({ type: 'hello', ...(getPresenceState?.() || {}) });
+    }
+  }
+
+  function bindWindowListeners() {
+    if (listenersBound || typeof window === 'undefined') return;
+    listenersBound = true;
+    window.addEventListener('online', handleWakeUp);
+    window.addEventListener('focus', handleWakeUp);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleWakeUp);
+    }
+  }
+
+  function unbindWindowListeners() {
+    if (!listenersBound || typeof window === 'undefined') return;
+    listenersBound = false;
+    window.removeEventListener('online', handleWakeUp);
+    window.removeEventListener('focus', handleWakeUp);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', handleWakeUp);
+    }
   }
 
   function scheduleReconnect() {
@@ -90,6 +140,7 @@ export function createStreetRealtime({
         payload: { ...state, senderId: clientId, ts: Date.now() },
       },
       ref: nextRef(),
+      join_ref: joinRef,
     });
   }
 
@@ -104,6 +155,7 @@ export function createStreetRealtime({
         payload: { ...payload, senderId: clientId, ts: Date.now() },
       },
       ref: nextRef(),
+      join_ref: joinRef,
     });
   }
 
@@ -169,6 +221,7 @@ export function createStreetRealtime({
     socket.addEventListener('open', () => {
       if (ws !== socket) return;
       reconnectAttempt = 0;
+      lastPongTs = Date.now();
       joinRef = nextRef();
       sendFrame({
         topic: REALTIME_TOPIC,
@@ -185,12 +238,22 @@ export function createStreetRealtime({
 
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       heartbeatTimer = setInterval(() => {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        if (Date.now() - lastPongTs > 55000) {
+          try {
+            ws.close();
+          } catch {
+            // 'close' handler will reconnect
+          }
+          return;
+        }
         sendFrame({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: nextRef() });
       }, HEARTBEAT_MS);
     });
 
     socket.addEventListener('message', (event) => {
       if (ws !== socket || typeof event.data !== 'string') return;
+      lastPongTs = Date.now();
       let msg;
       try {
         msg = JSON.parse(event.data);
@@ -204,6 +267,14 @@ export function createStreetRealtime({
           setStatus('online');
           trackPresence();
           send({ type: 'hello', ...(getPresenceState?.() || {}) });
+          if (joinRetryTimer) clearTimeout(joinRetryTimer);
+          joinRetryTimer = setTimeout(() => {
+            joinRetryTimer = null;
+            if (joined && shouldRun) {
+              trackPresence();
+              send({ type: 'hello', ...(getPresenceState?.() || {}) });
+            }
+          }, 1200);
         } else {
           setStatus('offline');
           scheduleReconnect();
@@ -258,16 +329,18 @@ export function createStreetRealtime({
 
   function connect() {
     shouldRun = true;
+    bindWindowListeners();
     openSocket();
   }
 
   function disconnect() {
     shouldRun = false;
+    unbindWindowListeners();
     stopTimers();
     if (ws) {
       if (joined) {
         send({ type: 'bye' });
-        sendFrame({ topic: REALTIME_TOPIC, event: 'phx_leave', payload: {}, ref: nextRef() });
+        sendFrame({ topic: REALTIME_TOPIC, event: 'phx_leave', payload: {}, ref: nextRef(), join_ref: joinRef });
       }
       const oldWs = ws;
       ws = null;

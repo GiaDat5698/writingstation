@@ -290,10 +290,12 @@ let activeTarget = null;
 let drawerOpen = false;
 let lastBroadcastTs = 0;
 let lastPresenceTrackTs = 0;
+let lastKeepaliveTs = 0;
 let wasMovingLastFrame = false;
 let realtimeClient = null;
 let realtimeStatus = 'offline';
 let openPeerId = null;
+const knownJoinedIds = new Set();
 const socialFx = []; // floating emoji reaction bursts above avatars
 
 const PEER_ACTIONS = {
@@ -782,8 +784,8 @@ function upsertPeer(senderId, msg, now, fromPresence = false) {
     fromPresence: false,
     reading: '',
   };
-  if (Number.isFinite(Number(msg.x))) existing.targetX = Number(msg.x);
-  if (Number.isFinite(Number(msg.y))) existing.targetY = Number(msg.y);
+  if (msg.x !== null && msg.x !== undefined && Number.isFinite(Number(msg.x))) existing.targetX = Number(msg.x);
+  if (msg.y !== null && msg.y !== undefined && Number.isFinite(Number(msg.y))) existing.targetY = Number(msg.y);
   if (msg.name) existing.name = String(msg.name).slice(0, 28);
   if (/^#[0-9a-fA-F]{6}$/.test(msg.shirt)) existing.shirt = msg.shirt;
   if (msg.appearance && typeof msg.appearance === 'object') {
@@ -817,13 +819,20 @@ function handleIncomingStreetMessage(msg) {
 
   if (msg.type === 'bye') {
     peers.delete(msg.senderId);
+    knownJoinedIds.delete(msg.senderId);
     if (openPeerId === msg.senderId) closeStreetDrawer();
     updateOnlineBadge();
     return;
   }
 
   if (msg.type === 'pos' || msg.type === 'hello') {
-    upsertPeer(msg.senderId, msg, now, false);
+    const isFreshPeer = !peers.has(msg.senderId);
+    const peer = upsertPeer(msg.senderId, msg, now, false);
+    if (peer && isFreshPeer && msg.type === 'hello' && !knownJoinedIds.has(msg.senderId)) {
+      knownJoinedIds.add(msg.senderId);
+      showToast(`✨ ${peer.name} vừa vào Đường Sách!`, 3200);
+      spawnSocialFx(peer.x, peer.y, '✨', 3);
+    }
     updateOnlineBadge();
     if (msg.type === 'hello') {
       broadcast({ type: 'pos', ...getLocalPresenceState() });
@@ -871,13 +880,21 @@ function handleIncomingStreetMessage(msg) {
 }
 
 function setupBroadcastChannel() {
-  if (typeof BroadcastChannel !== 'undefined' && !channel) {
-    try {
-      channel = new BroadcastChannel('notestory_book_street_v1');
-      channel.onmessage = (e) => handleIncomingStreetMessage(e.data);
-      channel.postMessage({ type: 'hello', ...getLocalPresenceState(), senderId: clientId, ts: Date.now() });
-    } catch {
-      channel = null;
+  if (typeof BroadcastChannel !== 'undefined') {
+    if (!channel) {
+      try {
+        channel = new BroadcastChannel('notestory_book_street_v1');
+        channel.onmessage = (e) => handleIncomingStreetMessage(e.data);
+      } catch {
+        channel = null;
+      }
+    }
+    if (channel) {
+      try {
+        channel.postMessage({ type: 'hello', ...getLocalPresenceState(), senderId: clientId, ts: Date.now() });
+      } catch {
+        // Ignore
+      }
     }
   }
 
@@ -888,15 +905,25 @@ function setupBroadcastChannel() {
       onMessage: handleIncomingStreetMessage,
       onPresenceSync: (list) => {
         const now = performance.now();
+        const activeIds = new Set();
         for (const item of list) {
+          activeIds.add(item.id);
+          knownJoinedIds.add(item.id);
           upsertPeer(item.id, item, now, true);
+        }
+        for (const [id, p] of peers.entries()) {
+          if (p.fromPresence && !activeIds.has(id)) {
+            peers.delete(id);
+            knownJoinedIds.delete(id);
+            if (openPeerId === id) closeStreetDrawer();
+          }
         }
         updateOnlineBadge();
       },
       onPresenceJoin: (item) => {
-        const isNew = !peers.has(item.id);
         const peer = upsertPeer(item.id, item, performance.now(), true);
-        if (peer && isNew) {
+        if (peer && !knownJoinedIds.has(item.id)) {
+          knownJoinedIds.add(item.id);
           showToast(`✨ ${peer.name} vừa vào Đường Sách!`, 3200);
           spawnSocialFx(peer.x, peer.y, '✨', 3);
         }
@@ -904,6 +931,7 @@ function setupBroadcastChannel() {
       },
       onPresenceLeave: (id) => {
         if (!id || id === clientId) return;
+        knownJoinedIds.delete(id);
         const removed = peers.get(id);
         if (removed) {
           peers.delete(id);
@@ -1411,6 +1439,11 @@ function update(dt) {
   }
 
   const now = performance.now();
+  // Periodic keepalive position broadcast so idle tabs stay mutually visible without reloading
+  if (realtimeStatus === 'online' && !document.hidden && now - lastKeepaliveTs > 10000) {
+    lastKeepaliveTs = now;
+    broadcast({ type: 'pos', ...getLocalPresenceState() });
+  }
   for (const n of npcs) {
     n.waitTimer -= dt;
     if (n.waitTimer <= 0) {
@@ -1557,9 +1590,10 @@ function update(dt) {
 
   let peerChanged = false;
   for (const [id, p] of peers.entries()) {
-    const ttl = p.fromPresence && realtimeStatus === 'online' ? 900000 : 18000;
+    const ttl = p.fromPresence && realtimeStatus === 'online' ? 900000 : 45000;
     if (now - p.lastSeen > ttl) {
       peers.delete(id);
+      knownJoinedIds.delete(id);
       if (openPeerId === id) closeStreetDrawer();
       peerChanged = true;
       continue;
@@ -7212,6 +7246,7 @@ export function stopBookStreet() {
   stopChurchBell();
   realtimeClient?.disconnect();
   peers.clear();
+  knownJoinedIds.clear();
   socialFx.length = 0;
   bellStrikes = [];
   bellSwing = 0;
