@@ -1,0 +1,18 @@
+# Private local user data — NEVER upload or commit
+data/
+*.notestory
+*.notestory.json
+
+# Dependencies & logs
+node_modules/
+*.log
+server-test.log
+
+# Environment & secrets
+.env
+.env.*
+
+# Generated static bundle & OS clutter
+dist/
+.DS_Store
+Thumbs.db

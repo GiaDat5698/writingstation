@@ -1,0 +1,20 @@
+{
+  "name": "Notestory — Every voice has a story",
+  "short_name": "Notestory",
+  "description": "Local-first writing and reading studio for stories, science papers, and humanities notes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#2c585d",
+  "background_color": "#f1f4f8",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

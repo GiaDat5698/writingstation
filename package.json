@@ -1,0 +1,15 @@
+{
+  "name": "notestory",
+  "version": "1.0.0",
+  "description": "Notestory — Ứng dụng web viết và đọc truyện thuần HTML/CSS/ES Modules với server tĩnh Node.js.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build:static": "node build-static.mjs",
+    "check": "node --check server.js && node --check build-static.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

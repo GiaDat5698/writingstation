@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2c585d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Notestory">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <!-- Declare supported color schemes early to minimize flash of unthemed content -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.mymemory.translated.net; object-src 'none'; base-uri 'none'; form-action 'self';">
+  <meta name="description" content="Notestory — Mỗi người một câu chuyện. Không gian viết và chia sẻ câu chuyện, sách và bài báo khoa học tự do, ấm áp, không phán xét.">
+  <title>Notestory — Mỗi người một câu chuyện</title>
+  <!-- Optional Google Fonts with full Vietnamese support; falls back seamlessly offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Lora:ital,wght@0,400;0,600;0,700;1,400&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;family=Source+Code+Pro:wght@400;600&amp;family=Playfair+Display:wght@700&amp;family=Playfair+Display+SC:wght@700&amp;family=Cormorant+Garamond:ital,wght@1,700&amp;family=Cormorant+SC:wght@700&amp;family=Oswald:wght@600&amp;family=Anton&amp;family=Bungee&amp;family=Paytone+One&amp;family=Dancing+Script:wght@700&amp;family=Great+Vibes&amp;family=Lobster&amp;display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/cover-studio.css">
+  <link rel="stylesheet" href="css/hubs-dialogs.css">
+  <link rel="stylesheet" href="css/book-street.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Application Bar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn" id="btnToggleSidebar" aria-label="Ẩn/hiện thanh bên" aria-expanded="true" title="Ẩn/hiện thanh bên (Ctrl+\)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="9" y1="4" x2="9" y2="20"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="brand brand-btn" id="btnBrandHome" aria-label="Về trang chủ Notestory" title="Về trang chủ Notestory">
+          <span class="brand-mark" aria-hidden="true">✒</span>
+          <span class="brand-text">
+            <span class="brand-name">Notestory</span>
+            <span class="brand-tagline hide-sm">Mỗi người một câu chuyện</span>
+          </span>
+        </button>
+
+        <span class="topbar-sep" aria-hidden="true"></span>
+
+        <button type="button" class="story-switcher-btn" id="btnStoryMenu" aria-haspopup="dialog" title="Chọn hoặc quản lý truyện">
+          <span class="story-dot" id="topbarStoryDot" aria-hidden="true"></span>
+          <span class="story-switcher-title" id="topbarStoryTitle">Chưa có truyện</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="mode-switch" aria-label="Chế độ làm việc">
+        <button type="button" class="mode-btn is-active" data-mode="write" id="btnModeWrite">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          <span>Viết</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="read" id="btnModeRead">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>Đọc thử</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="notes" id="btnModeNotes">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <line x1="8" y1="7" x2="16" y2="7"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+          <span>Hồ sơ</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="discover" id="btnModeDiscover">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>Khám phá</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="science" id="btnModeScience" title="Khoa học – Kỹ thuật">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v5.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 8.5V3"></path>
+            <line x1="7.5" y1="15" x2="16.5" y2="15"></line>
+          </svg>
+          <span>KH – Kỹ thuật</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="religion" id="btnModeReligion" title="Xã hội – Nhân văn">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v10"></path>
+            <path d="M7 12h10"></path>
+          </svg>
+          <span>XH – Nhân văn</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="theme-picker-wrap">
+          <label for="themeSelect" class="visually-hidden">Giao diện màu hiển thị</label>
+          <select id="themeSelect" class="compact-select theme-select" title="Chọn màu nền hiển thị">
+            <option value="light">○ Tuyết trắng</option>
+            <option value="sepia">◌ Sen hồng</option>
+            <option value="dark">● Đêm muộn</option>
+            <option value="blue">◌ Băng xanh</option>
+            <option value="yellow">◌ Nắng mai</option>
+            <option value="lotus">◌ Tím chiều</option>
+            <option value="green">◌ Rừng thẳm</option>
+            <option value="orange">◌ Hoàng hôn</option>
+            <option value="red">◌ Lửa đỏ</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-ghost lang-toggle-btn" id="btnLangToggle" title="Switch language (Tiếng Việt / English)" aria-label="Chuyển ngôn ngữ giao diện">VI</button>
+
+        <button type="button" class="btn btn-ghost" id="btnFocusMode" title="Chế độ viết tập trung (Ctrl+Shift+F)">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span class="hide-sm">Tập trung</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost account-btn" id="btnAccountModal" title="Tài khoản ẩn danh cục bộ">
+          <span class="account-dot" id="topbarAccountDot" aria-hidden="true"></span>
+          <span class="account-label hide-sm" id="topbarAccountLabel">Khách</span>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btnExportModal" title="Xuất file & sao lưu JSON">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="hide-sm">Xuất / Sao lưu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout Body -->
+    <div class="workspace-body">
+      <!-- Backdrop for mobile sidebar drawer -->
+      <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+      <!-- Left Sidebar -->
+      <aside class="sidebar" id="sidebar" aria-label="Điều hướng truyện">
+        <div class="sidebar-story-card" id="sidebarStoryCard">
+          <div class="sidebar-story-head">
+            <span class="story-badge" id="sidebarStoryGenre">Truyện ngắn</span>
+            <button type="button" class="btn btn-sm btn-cover-highlight sidebar-cover-btn" id="btnOpenCoverSidebar" aria-label="Trang trí bìa sách" title="Trang trí bìa sách & tải ảnh bìa cá nhân">
+              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>Bìa sách</span>
+            </button>
+            <button type="button" class="icon-btn icon-btn-sm" id="btnEditStoryMeta" aria-label="Chỉnh sửa thông tin truyện" title="Chỉnh sửa thông tin truyện">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="sidebar-story-stats">
+            <span id="sidebarTotalWords">0 từ</span>
+            <span>·</span>
+            <span id="sidebarChapterCount">0 chương</span>
+          </div>
+          <div class="goal-wrap" id="goalWrap">
+            <div class="goal-label">
+              <span>Mục tiêu hôm nay</span>
+              <span id="goalText">0 / 1.000 từ</span>
+            </div>
+            <progress id="goalProgress" max="1000" value="0" aria-label="Tiến độ mục tiêu viết hôm nay"></progress>
+          </div>
+        </div>
+
+        <div class="sidebar-tabs" role="tablist" aria-label="Danh mục nội dung">
+          <button type="button" class="sidebar-tab is-active" role="tab" aria-selected="true" data-stab="chapters" id="stabChapters">Chương</button>
+          <button type="button" class="sidebar-tab" role="tab" aria-selected="false" data-stab="characters" id="stabCharacters">Nhân vật</button>
+          <button type="button" class="sidebar-tab" role="tab" aria-selected="false" data-stab="world" id="stabWorld">Bối cảnh</button>
+          <button type="button" class="sidebar-tab" role="tab" aria-selected="false" data-stab="outline" id="stabOutline">Dàn ý</button>
+        </div>
+
+        <div class="sidebar-search-row">
+          <label for="sidebarSearch" class="visually-hidden">Tìm kiếm trong danh sách</label>
+          <input type="search" id="sidebarSearch" class="sidebar-search" placeholder="Tìm chương, ghi chú..." autocomplete="off">
+        </div>
+
+        <div class="sidebar-list" id="sidebarList" role="region" aria-label="Danh sách mục"></div>
+
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-secondary btn-block" id="btnSidebarAdd">+ Thêm chương mới</button>
+        </div>
+      </aside>
+
+      <!-- Main Stage -->
+      <main class="main-stage" id="mainStage">
+        <!-- Empty state when no story exists -->
+        <section class="empty-state" id="emptyState" hidden>
+          <div class="empty-card">
+            <p class="empty-glyph" aria-hidden="true">✒</p>
+            <h1>Bắt đầu cuốn truyện đầu tiên của bạn</h1>
+            <p>Tạo truyện mới để viết chương, xây dựng hồ sơ nhân vật, bối cảnh và xuất bản thành Markdown, HTML hoặc PDF.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" id="btnEmptyNewStory">Tạo truyện mới</button>
+              <button type="button" class="btn btn-secondary" id="btnEmptyImport">Nhập bản sao lưu JSON</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- WRITE MODE -->
+        <section class="editor-view" id="editorView" aria-label="Khu vực soạn thảo">
+          <div class="editor-toolbar" id="editorToolbar">
+            <div class="fmt-group" role="toolbar" aria-label="Định dạng văn bản">
+              <button type="button" class="tool-btn" data-fmt="bold" title="In đậm (Ctrl+B)" aria-label="In đậm"><strong>B</strong></button>
+              <button type="button" class="tool-btn" data-fmt="italic" title="In nghiêng (Ctrl+I)" aria-label="In nghiêng"><em>I</em></button>
+              <button type="button" class="tool-btn" data-fmt="underline" title="Gạch chân (__chữ__)" aria-label="Gạch chân"><u>U</u></button>
+              <button type="button" class="tool-btn" data-fmt="strike" title="Gạch ngang (~~chữ~~)" aria-label="Gạch ngang"><s>S</s></button>
+              <button type="button" class="tool-btn" data-fmt="mark" title="Đánh dấu nổi bật (==chữ==)" aria-label="Đánh dấu nổi bật"><mark class="fmt-mark-icon">A</mark></button>
+              <button type="button" class="tool-btn" data-fmt="h2" title="Tiêu đề phụ" aria-label="Tiêu đề phụ">H2</button>
+              <button type="button" class="tool-btn" data-fmt="quote" title="Trích dẫn" aria-label="Trích dẫn">“”</button>
+              <button type="button" class="tool-btn" data-fmt="divider" title="Ngắt cảnh (***)" aria-label="Ngắt cảnh">***</button>
+
+              <span class="toolbar-vsep" aria-hidden="true"></span>
+
+              <label for="editorFontSelect" class="visually-hidden">Phông chữ soạn thảo</label>
+              <select id="editorFontSelect" class="compact-select" title="Phông chữ soạn thảo">
+                <option value="cambria">Sách in (Cambria)</option>
+                <option value="lora">Văn học (Lora)</option>
+                <option value="merriweather">Báo chí (Merriweather)</option>
+                <option value="palatino">Hoài cổ (Palatino)</option>
+                <option value="bevietnam">Hiện đại (Be Vietnam)</option>
+                <option value="humanist">Dịu mắt (Calibri)</option>
+                <option value="mono">Máy chữ (Mono)</option>
+              </select>
+              <div class="stepper stepper-sm" role="group" aria-label="Cỡ chữ soạn thảo">
+                <button type="button" class="tool-btn" id="btnEditorFontDec" aria-label="Giảm cỡ chữ soạn thảo">A−</button>
+                <span class="stepper-val" id="editorFontSizeLabel">18px</span>
+                <button type="button" class="tool-btn" id="btnEditorFontInc" aria-label="Tăng cỡ chữ soạn thảo">A+</button>
+              </div>
+            </div>
+
+            <div class="toolbar-right-group">
+              <label for="chapterStatusSelect" class="visually-hidden">Trạng thái chương</label>
+              <select id="chapterStatusSelect" class="compact-select" title="Trạng thái chương">
+                <option value="draft">Nháp</option>
+                <option value="revising">Đang sửa</option>
+                <option value="done">Hoàn thành</option>
+              </select>
+
+              <button type="button" class="tool-btn" id="btnToggleFind" title="Tìm và thay thế (Ctrl+H)" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span class="hide-sm">Tìm</span>
+              </button>
+
+              <button type="button" class="tool-btn btn-cover-highlight" id="btnOpenCoverEditor" title="Trang trí bìa sách, gáy sách và lời tựa phía sau">
+                Bìa sách
+              </button>
+              <button type="button" class="tool-btn" id="btnOpenTranslateEditor" title="Dịch chương hiện tại sang ngôn ngữ khác">
+                Dịch
+              </button>
+              <button type="button" class="tool-btn btn-publish-toggle" id="btnTogglePublish" title="Đăng hoặc thu hồi câu chuyện">
+                <span id="publishToggleLabel">Đăng câu chuyện</span>
+              </button>
+              <button type="button" class="tool-btn" id="btnDuplicateChapter" title="Nhân đôi chương">Nhân đôi</button>
+              <button type="button" class="tool-btn tool-btn-danger" id="btnDeleteChapter" title="Xóa chương hiện tại">Xóa</button>
+            </div>
+          </div>
+
+          <!-- Inline Find & Replace bar -->
+          <div class="find-bar" id="findBar" hidden>
+            <div class="find-row">
+              <label for="findInput" class="visually-hidden">Từ cần tìm</label>
+              <input type="search" id="findInput" class="find-input" placeholder="Tìm trong chương...">
+              <label for="replaceInput" class="visually-hidden">Thay thế bằng</label>
+              <input type="text" id="replaceInput" class="find-input" placeholder="Thay thế bằng...">
+              <span class="find-count" id="findCount">0 kết quả</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnFindNext">Tiếp</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnReplaceOne">Thay</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnReplaceAll">Thay hết</button>
+              <button type="button" class="icon-btn icon-btn-sm" id="btnCloseFind" aria-label="Đóng thanh tìm kiếm">✕</button>
+            </div>
+          </div>
+
+          <div class="editor-scroll" id="editorScroll">
+            <article class="paper-sheet" id="paperSheet">
+              <div class="chapter-meta-row">
+                <span class="chapter-index-label" id="chapterIndexLabel">Chương 1</span>
+                <span class="chapter-updated-label" id="chapterUpdatedLabel"></span>
+              </div>
+              <label for="chapterTitleInput" class="visually-hidden">Tiêu đề chương</label>
+              <textarea id="chapterTitleInput" class="chapter-title-input" rows="1" placeholder="Nhập tiêu đề chương..."></textarea>
+
+              <label for="chapterContentInput" class="visually-hidden">Nội dung chương</label>
+              <textarea id="chapterContentInput" class="chapter-content-input" placeholder="Đặt nét bút đầu tiên tại đây...&#10;&#10;Mẹo: dùng **in đậm**, *in nghiêng*, > trích dẫn hoặc *** để ngắt cảnh. Chuyển sang 'Đọc thử' để ngắm thành phẩm như sách in." spellcheck="true"></textarea>
+            </article>
+          </div>
+        </section>
+
+        <!-- READER MODE -->
+        <section class="reader-view" id="readerView" hidden aria-label="Chế độ đọc thử">
+          <div class="reader-controls" id="readerControls">
+            <div class="reader-ctrl-group">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnReaderScopeChapter" aria-pressed="true">Chương</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnReaderScopeStory" aria-pressed="false">Toàn truyện</button>
+            </div>
+
+            <div class="reader-ctrl-group">
+              <label for="readerFontSelect" class="visually-hidden">Phông chữ đọc</label>
+              <select id="readerFontSelect" class="compact-select" title="Phông chữ đọc">
+                <option value="cambria">Sách in (Cambria)</option>
+                <option value="lora">Văn học (Lora)</option>
+                <option value="merriweather">Báo chí (Merriweather)</option>
+                <option value="palatino">Hoài cổ (Palatino)</option>
+                <option value="bevietnam">Hiện đại (Be Vietnam)</option>
+                <option value="humanist">Dịu mắt (Calibri)</option>
+                <option value="mono">Máy chữ (Mono)</option>
+              </select>
+
+              <div class="stepper" role="group" aria-label="Cỡ chữ đọc">
+                <button type="button" class="tool-btn" id="btnFontDec" aria-label="Giảm cỡ chữ">A−</button>
+                <span class="stepper-val" id="readerFontSizeLabel">19px</span>
+                <button type="button" class="tool-btn" id="btnFontInc" aria-label="Tăng cỡ chữ">A+</button>
+              </div>
+
+              <label for="readerLeadingSelect" class="visually-hidden">Giãn dòng</label>
+              <select id="readerLeadingSelect" class="compact-select" title="Giãn dòng">
+                <option value="1.6">Giãn gọn</option>
+                <option value="1.9" selected>Giãn vừa</option>
+                <option value="2.15">Giãn thoáng</option>
+              </select>
+
+              <button type="button" class="btn btn-secondary btn-sm" id="btnReaderAlign" title="Đổi căn lề (Đều / Trái)" aria-label="Đổi căn lề">Căn đều</button>
+
+              <label for="readerWidthSelect" class="visually-hidden">Độ rộng trang đọc</label>
+              <select id="readerWidthSelect" class="compact-select" title="Độ rộng dòng">
+                <option value="narrow">Hẹp</option>
+                <option value="medium" selected>Vừa</option>
+                <option value="wide">Rộng</option>
+              </select>
+
+              <button type="button" class="btn btn-secondary btn-sm" id="btnToggleAudiobook" aria-expanded="false" title="Nghe đọc sách nói (Text-to-Speech)">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span>Nghe đọc</span>
+              </button>
+
+              <button type="button" class="btn btn-secondary btn-sm" id="btnOpenTranslateReader" title="Dịch văn bản sang tiếng Anh, Nhật, Hàn, Trung, Ý, Pháp, Đức, Tây Ban Nha...">
+                Dịch
+              </button>
+
+              <button type="button" class="btn btn-secondary btn-sm" id="btnScrollComments" title="Xuống góc lắng nghe và khích lệ">
+                Lời nhắn (<span id="readerCommentBadge">0</span>)
+              </button>
+
+              <button type="button" class="btn btn-secondary btn-sm" id="btnReaderPrint" title="In hoặc lưu PDF">In / PDF</button>
+            </div>
+          </div>
+
+          <div class="reader-progress-track" aria-hidden="true">
+            <div class="reader-progress-bar" id="readerProgressBar"></div>
+          </div>
+
+          <div class="reader-scroll" id="readerScroll">
+            <div class="translation-banner" id="translationBanner" hidden>
+              <span id="translationBannerText">Đang xem bản dịch</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExitTranslationView">Quay lại bản gốc</button>
+            </div>
+            <article class="reader-page" id="readerPage" data-font="cambria" data-width="medium" data-align="justify"></article>
+
+            <nav class="reader-nav" id="readerNav" aria-label="Chuyển chương">
+              <button type="button" class="btn btn-secondary" id="btnReaderPrev">← Chương trước</button>
+              <span class="reader-nav-pos" id="readerNavPos">1 / 1</span>
+              <button type="button" class="btn btn-secondary" id="btnReaderNext">Chương tiếp →</button>
+            </nav>
+
+            <!-- Facebook-inspired Channel & Social Action Bar (Like, Share, Subscribe) -->
+            <section class="social-bar" id="readerSocialBar" aria-label="Tương tác bài viết và đăng ký kênh">
+              <div class="social-channel-row">
+                <div class="social-channel-info">
+                  <span class="social-channel-avatar" id="socialChannelAvatar" aria-hidden="true">B</span>
+                  <div class="social-channel-meta">
+                    <span class="social-channel-name" id="socialChannelName">Notestory</span>
+                    <span class="social-channel-subs" id="socialChannelSubs">0 người đăng ký</span>
+                  </div>
+                </div>
+                <div class="social-channel-actions">
+                  <button type="button" class="btn btn-secondary btn-sm cr-reader-btn" id="btnReaderNowReading" aria-pressed="false" title="Cho mọi người biết bạn đang đọc cuốn này">
+                    <span aria-hidden="true">📖</span>
+                    <span id="readerNowReadingLabel">Đánh dấu đang đọc</span>
+                  </button>
+                  <button type="button" class="social-sub-pill" id="btnSocialSubscribe" aria-pressed="false" title="Đăng ký kênh tác giả">
+                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span id="socialSubscribeLabel">Đăng ký kênh</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="social-stats-row">
+                <span class="social-stat-likes">
+                  <span class="social-thumb-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor">
+                      <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                    </svg>
+                  </span>
+                  <span id="socialLikeCountText">0 lượt thích</span>
+                </span>
+                <span class="social-stats-right">
+                  <span id="socialShareCountText">0 lượt chia sẻ</span>
+                </span>
+              </div>
+
+              <div class="social-actions-row">
+                <button type="button" class="social-action-btn social-btn-like" id="btnSocialLike" aria-pressed="false" title="Thích câu chuyện này">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path>
+                    <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                  </svg>
+                  <span id="socialLikeLabel">Thích</span>
+                </button>
+
+                <button type="button" class="social-action-btn social-btn-comment" id="btnSocialComment" title="Đi tới góc lắng nghe & khích lệ">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                  </svg>
+                  <span>Bình luận</span>
+                </button>
+
+                <button type="button" class="social-action-btn social-btn-share" id="btnSocialShare" title="Chia sẻ câu chuyện">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                    <polyline points="16 6 12 2 8 6"></polyline>
+                    <line x1="12" y1="2" x2="12" y2="15"></line>
+                  </svg>
+                  <span>Chia sẻ</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Listening & Encouragement Section (Judgment-Free) -->
+            <section class="reader-comments" id="readerComments" aria-labelledby="commentsHeading">
+              <div class="comments-header">
+                <div>
+                  <h2 id="commentsHeading">Góc lắng nghe &amp; khích lệ</h2>
+                  <p class="comments-summary" id="commentsSummary">Chưa có lời nhắn nào.</p>
+                </div>
+                <div class="comments-controls">
+                  <label for="commentsFilterSelect" class="visually-hidden">Lọc phạm vi lời nhắn</label>
+                  <select id="commentsFilterSelect" class="compact-select" title="Lọc lời nhắn">
+                    <option value="all">Tất cả lời nhắn</option>
+                    <option value="chapter">Chỉ chương đang đọc</option>
+                    <option value="story">Cả câu chuyện</option>
+                  </select>
+                  <label for="commentsSortSelect" class="visually-hidden">Sắp xếp lời nhắn</label>
+                  <select id="commentsSortSelect" class="compact-select" title="Sắp xếp">
+                    <option value="newest">Mới nhất</option>
+                    <option value="oldest">Cũ nhất</option>
+                    <option value="likes">Nhiều đồng cảm nhất</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="gentle-pledge-bar" id="commentsPledgeBar">
+                <strong>Không gian văn hóa đọc văn minh,</strong> hãy gửi lời đồng cảm, cảm ơn hoặc khích lệ ấm áp đến người kể.
+              </div>
+
+              <div class="comments-paused-box" id="commentsPausedBox" hidden>
+                Người kể đã chọn giữ <strong>không gian yên lặng</strong> cho câu chuyện này (tạm tắt nhận lời nhắn). Bạn vẫn có thể đọc và cảm nhận trọn vẹn từng dòng chữ.
+              </div>
+
+              <form class="comment-form" id="formComment">
+                <div class="comment-form-top comment-form-top-single">
+                  <div class="field">
+                    <label for="commentAuthorInput">Tên của bạn (hoặc để trống để ẩn danh)</label>
+                    <input type="text" id="commentAuthorInput" maxlength="60" placeholder="Ví dụ: Một người qua đường · để trống: Người đọc ẩn danh">
+                  </div>
+                  <div class="field">
+                    <span class="rating-label" id="moodGroupLabel">Gửi cảm xúc đồng hành</span>
+                    <div class="mood-picker" role="radiogroup" aria-labelledby="moodGroupLabel" id="commentMoodPicker">
+                      <button type="button" class="mood-btn is-active" data-mood="empathy" role="radio" aria-checked="true">Đồng cảm</button>
+                      <button type="button" class="mood-btn" data-mood="warmth" role="radio" aria-checked="false">Ấm áp</button>
+                      <button type="button" class="mood-btn" data-mood="thanks" role="radio" aria-checked="false">Cảm ơn đã kể</button>
+                      <button type="button" class="mood-btn" data-mood="cheer" role="radio" aria-checked="false">Tiếp tục nhé</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="commentBodyInput">Lời nhắn khích lệ <span class="req">*</span></label>
+                  <textarea id="commentBodyInput" rows="3" required maxlength="2000" placeholder="Chia sẻ điều chạm đến bạn trong câu chuyện này..."></textarea>
+                </div>
+
+                <div class="comment-form-footer">
+                  <label class="checkbox-row comment-scope-check">
+                    <input type="checkbox" id="commentAttachChapter" checked>
+                    <span id="commentAttachLabel">Gắn với chương đang đọc</span>
+                  </label>
+                  <button type="submit" class="btn btn-primary btn-sm">Gửi lời khích lệ</button>
+                </div>
+              </form>
+
+              <div class="comments-list" id="commentsList"></div>
+            </section>
+
+            <!-- Related Stories Recommendation Shelf inside Reader -->
+            <section class="reader-related" id="readerRelated" aria-labelledby="readerRelatedHeading">
+              <div class="shelf-head">
+                <h2 id="readerRelatedHeading">Cùng thể loại có thể bạn thích</h2>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnOpenDiscoverFromReader">Xem tất cả gợi ý →</button>
+              </div>
+              <div class="rec-grid rec-grid-compact" id="readerRelatedGrid"></div>
+            </section>
+          </div>
+
+          <!-- Audiobook / Read-Aloud Mini Player -->
+          <div class="audio-player" id="audioPlayer" hidden aria-label="Trình đọc sách nói">
+            <div class="audio-player-top">
+              <div class="audio-controls">
+                <button type="button" class="icon-btn icon-btn-sm" id="btnAudioPrev" title="Câu trước" aria-label="Câu trước">⏮</button>
+                <button type="button" class="btn btn-primary btn-sm audio-play-btn" id="btnAudioPlayPause" aria-label="Phát hoặc tạm dừng">▶ Phát</button>
+                <button type="button" class="icon-btn icon-btn-sm" id="btnAudioNext" title="Câu tiếp theo" aria-label="Câu tiếp theo">⏭</button>
+                <button type="button" class="icon-btn icon-btn-sm" id="btnAudioStop" title="Dừng hẳn" aria-label="Dừng hẳn">■</button>
+              </div>
+
+              <div class="audio-now">
+                <span class="audio-caption" id="audioCaption">Sẵn sàng đọc chương hiện tại...</span>
+                <div class="audio-progress-row">
+                  <progress id="audioProgress" max="1" value="0" aria-label="Tiến độ sách nói"></progress>
+                  <span class="audio-pos" id="audioPosLabel">0 / 0</span>
+                </div>
+              </div>
+
+              <div class="audio-settings">
+                <label for="audioVoiceSelect" class="visually-hidden">Giọng đọc</label>
+                <select id="audioVoiceSelect" class="compact-select audio-voice-select" title="Chọn giọng đọc"></select>
+                <label for="audioRateSelect" class="visually-hidden">Tốc độ đọc</label>
+                <select id="audioRateSelect" class="compact-select" title="Tốc độ đọc">
+                  <option value="0.75">0.75×</option>
+                  <option value="1" selected>1.0×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="1.75">1.75×</option>
+                  <option value="2">2.0×</option>
+                </select>
+                <label class="checkbox-row audio-auto-next" title="Tự động đọc chương tiếp theo khi kết thúc">
+                  <input type="checkbox" id="audioAutoNext" checked>
+                  <span>Tự chuyển</span>
+                </label>
+                <button type="button" class="icon-btn icon-btn-sm" id="btnCloseAudiobook" aria-label="Đóng trình đọc sách nói" title="Đóng">✕</button>
+              </div>
+            </div>
+            <p class="audio-notice" id="audioNotice" hidden></p>
+          </div>
+        </section>
+
+        <!-- DISCOVER / RECOMMENDATIONS MODE -->
+        <section class="discover-view" id="discoverView" hidden aria-label="Khám phá và gợi ý truyện theo thể loại">
+          <div class="discover-scroll">
+            <div class="discover-inner">
+              <!-- Editorial Featured Spotlight Banner -->
+              <header class="discover-hero" id="discoverHero">
+                <div class="discover-hero-copy">
+                  <p class="discover-kicker">Mỗi người một câu chuyện</p>
+                  <h1 id="heroTitle">Ai cũng có một câu chuyện đáng được lắng nghe</h1>
+                  <div class="hero-meta" id="heroMeta"></div>
+                  <p class="discover-sub" id="heroSynopsis">Tự do viết, tự do đăng dưới tên thật hoặc ẩn danh — không chấm điểm, không bảng xếp hạng, không phán xét.</p>
+                  <div class="hero-actions" id="heroActions">
+                    <button type="button" class="btn btn-primary" id="btnDiscoverNewStory">+ Kể câu chuyện của bạn</button>
+                  </div>
+                </div>
+                <div class="discover-hero-art" id="discoverHeroArt"></div>
+              </header>
+
+              <!-- Currently Reading Status Card (Shared on Discover & Book Street) -->
+              <section class="currently-reading-section" id="currentlyReadingSection" hidden aria-labelledby="crHeading">
+                <div class="shelf-head">
+                  <div>
+                    <h2 id="crHeading">📖 Bạn đang đọc gì?</h2>
+                    <p class="shelf-sub">Mọi người trên Khám phá và Đường Sách sẽ thấy cuốn sách &amp; cảm nhận bạn chia sẻ.</p>
+                  </div>
+                </div>
+                <div id="currentlyReadingBody"></div>
+              </section>
+
+              <!-- Community Philosophy Charter -->
+              <section class="charter-strip" aria-label="Tôn chỉ cộng đồng">
+                <div class="charter-item">
+                  <strong>Độc lập</strong>
+                  <span>Tự làm chủ trang viết và dữ liệu cục bộ.</span>
+                </div>
+                <div class="charter-item">
+                  <strong>Tự do</strong>
+                  <span>Tự do sáng tác, có thể đăng ẩn danh.</span>
+                </div>
+                <div class="charter-item">
+                  <strong>Hạnh phúc</strong>
+                  <span>Không chấm sao, chỉ lắng nghe &amp; đồng cảm.</span>
+                </div>
+              </section>
+
+              <!-- Quick Section Portals (Simplified) -->
+              <nav class="home-portals" aria-label="Lối tắt nhanh">
+                <button type="button" class="portal-card" id="btnPortalWrite">
+                  <span class="portal-icon" aria-hidden="true">✒</span>
+                  <span class="portal-copy">
+                    <strong>Viết câu chuyện mới</strong>
+                    <span>Mở trang soạn thảo tự do</span>
+                  </span>
+                </button>
+                <button type="button" class="portal-card" id="btnPortalLibrary">
+                  <span class="portal-icon" aria-hidden="true">📚</span>
+                  <span class="portal-copy">
+                    <strong>Tủ truyện của bạn</strong>
+                    <span>Quản lý &amp; lọc 13 thể loại</span>
+                  </span>
+                </button>
+                <button type="button" class="portal-card portal-card-street" id="btnPortalStreet">
+                  <span class="portal-icon" aria-hidden="true">🏛</span>
+                  <span class="portal-copy">
+                    <strong>Đường Sách</strong>
+                    <span>Dạo Đường Sách Nguyễn Văn Bình 2.5D</span>
+                  </span>
+                </button>
+              </nav>
+
+              <!-- Reader Taste Preferences -->
+              <section class="taste-panel" aria-labelledby="tasteHeading">
+                <div class="taste-head">
+                  <h2 id="tasteHeading">Thị hiếu thể loại bạn muốn lắng nghe</h2>
+                  <button type="button" class="status-link" id="btnClearTaste">Đặt lại lựa chọn</button>
+                </div>
+                <div class="genre-chips" id="tasteGenreChips" role="group" aria-label="Chọn thể loại yêu thích"></div>
+                <p class="taste-hint" id="tasteHint"></p>
+              </section>
+
+              <!-- Shelf 1: Recommended For You -->
+              <section class="discover-shelf" aria-labelledby="shelfForYouHeading">
+                <div class="shelf-head">
+                  <div>
+                    <h2 id="shelfForYouHeading">Gợi ý dành cho bạn</h2>
+                    <p class="shelf-sub" id="shelfForYouSub">Những câu chuyện gần với điều bạn quan tâm — không xếp hạng cao thấp.</p>
+                  </div>
+                </div>
+                <div class="rec-grid" id="recForYouGrid"></div>
+              </section>
+
+              <!-- Shelf 2: New Stories -->
+              <section class="discover-shelf" aria-labelledby="shelfNewHeading">
+                <div class="shelf-head">
+                  <div>
+                    <h2 id="shelfNewHeading">Những câu chuyện mới vừa được sẻ chia</h2>
+                    <p class="shelf-sub">Chào đón từng giọng kể mới — bạn có thể đọc, đồng cảm hoặc sáng tác tiếp.</p>
+                  </div>
+                </div>
+                <div class="rec-grid" id="recNewGrid"></div>
+              </section>
+
+              <!-- Shelf 3: Browse All by Genre -->
+              <section class="discover-shelf" aria-labelledby="shelfBrowseHeading">
+                <div class="shelf-head">
+                  <div>
+                    <h2 id="shelfBrowseHeading">Khám phá theo thể loại</h2>
+                    <p class="shelf-sub">Lọc giữa câu chuyện bạn đã đăng, bản nháp của bạn và kho gợi ý theo từng thể loại.</p>
+                  </div>
+                  <div class="shelf-controls">
+                    <label for="discoverSourceSelect" class="visually-hidden">Nguồn truyện</label>
+                    <select id="discoverSourceSelect" class="compact-select" title="Nguồn truyện">
+                      <option value="all">Tất cả câu chuyện</option>
+                      <option value="published">Đã đăng chia sẻ</option>
+                      <option value="mine">Tất cả truyện của bạn</option>
+                      <option value="catalog">Truyện gợi ý mới</option>
+                    </select>
+                    <label for="discoverSortSelect" class="visually-hidden">Sắp xếp gợi ý</label>
+                    <select id="discoverSortSelect" class="compact-select" title="Sắp xếp">
+                      <option value="match">Phù hợp gu đọc</option>
+                      <option value="newest">Mới chia sẻ</option>
+                      <option value="empathy">Nhiều đồng cảm</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="genre-chips discover-filter-chips" id="discoverGenreChips" role="group" aria-label="Lọc kho khám phá theo thể loại"></div>
+                <div class="rec-grid" id="recBrowseGrid"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCIENCE & ENGINEERING HUB MODE -->
+        <section class="discover-view science-view" id="scienceView" hidden aria-label="Góc Khoa học – Kỹ thuật: sách, bài báo và phân tích theo lĩnh vực">
+          <div class="discover-scroll">
+            <div class="discover-inner">
+              <header class="discover-hero science-hero">
+                <div class="discover-hero-copy">
+                  <p class="discover-kicker">Khoa học – Kỹ thuật · Tri thức mở</p>
+                  <h1>Sách, bài báo &amp; phân tích khoa học – kỹ thuật</h1>
+                  <p class="discover-sub">Nơi mọi người tự do chia sẻ sách khoa học, bài báo nghiên cứu và phân tích kỹ thuật theo các nhóm lĩnh vực đã gộp gọn — rõ nguồn trích dẫn, cởi mở trao đổi và không phán xét.</p>
+                  <div class="hero-actions">
+                    <button type="button" class="btn btn-primary" id="btnScienceNewArticle">+ Đăng bài báo KH–KT</button>
+                    <button type="button" class="btn btn-secondary" id="btnScienceNewAnalysis">+ Viết phân tích</button>
+                    <button type="button" class="btn btn-ghost" id="btnScienceNewBook">+ Viết sách KH–KT</button>
+                  </div>
+                </div>
+                <div class="science-hero-stats" id="scienceHeroStats" aria-label="Thống kê góc Khoa học – Kỹ thuật"></div>
+              </header>
+
+              <section class="taste-panel" aria-labelledby="scienceFilterHeading">
+                <div class="shelf-head">
+                  <div>
+                    <h2 id="scienceFilterHeading">Lọc theo định dạng &amp; nhóm Khoa học – Kỹ thuật</h2>
+                    <p class="shelf-sub">8 nhóm lĩnh vực tự nhiên, công nghệ, kỹ thuật và y sinh.</p>
+                  </div>
+                  <div class="shelf-controls">
+                    <label for="scienceTypeSelect" class="visually-hidden">Định dạng nội dung khoa học</label>
+                    <select id="scienceTypeSelect" class="compact-select" title="Định dạng">
+                      <option value="all">Tất cả định dạng</option>
+                      <option value="science_book">Sách khoa học</option>
+                      <option value="science_article">Bài báo khoa học</option>
+                      <option value="science_analysis">Phân tích khoa học</option>
+                    </select>
+                    <label for="scienceSourceSelect" class="visually-hidden">Nguồn tài liệu khoa học</label>
+                    <select id="scienceSourceSelect" class="compact-select" title="Nguồn">
+                      <option value="all">Tất cả nguồn</option>
+                      <option value="mine">Bài của bạn</option>
+                      <option value="catalog">Tài liệu mẫu gợi ý</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="science-search-row">
+                  <label for="scienceSearchInput" class="visually-hidden">Tìm bài báo, sách, phân tích khoa học</label>
+                  <input type="search" id="scienceSearchInput" class="sidebar-search" placeholder="Tìm theo tiêu đề, tác giả, lĩnh vực, từ khóa hoặc nguồn trích dẫn..." autocomplete="off">
+                </div>
+                <div class="genre-chips" id="scienceFieldChips" role="group" aria-label="Lọc theo lĩnh vực khoa học"></div>
+              </section>
+
+              <section class="discover-shelf" aria-labelledby="scienceGridHeading">
+                <div class="shelf-head">
+                  <div>
+                    <h2 id="scienceGridHeading">Danh mục tài liệu &amp; bài viết</h2>
+                    <p class="shelf-sub" id="scienceResultSummary">Hiển thị tất cả lĩnh vực khoa học.</p>
+                  </div>
+                </div>
+                <div class="rec-grid" id="scienceGrid"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- SOCIAL SCIENCES & HUMANITIES HUB MODE -->
+        <section class="discover-view religion-view" id="religionView" hidden aria-label="Góc Xã hội – Nhân văn">
+          <div class="discover-scroll">
+            <div class="discover-inner">
+              <header class="discover-hero religion-hero">
+                <div class="discover-hero-copy">
+                  <p class="discover-kicker">Xã hội – Nhân văn · Tôn trọng &amp; Hiểu biết</p>
+                  <h1>Sách &amp; chiêm nghiệm về xã hội, văn hóa, lịch sử và tôn giáo</h1>
+                  <p class="discover-sub">Gộp gọn các nhóm nhân văn gồm tôn giáo &amp; tâm linh, kinh tế – chính trị – quân sự, tâm lý &amp; giáo dục, lịch sử – triết học và đời sống xã hội trên tinh thần cởi mở, khách quan và không phán xét.</p>
+                  <div class="hero-actions">
+                    <button type="button" class="btn btn-primary" id="btnReligionNewBook">+ Thêm sách Xã hội – Nhân văn</button>
+                  </div>
+                </div>
+                <div class="science-hero-stats" id="religionHeroStats" aria-label="Thống kê góc Xã hội – Nhân văn"></div>
+              </header>
+
+              <section class="taste-panel" aria-labelledby="religionFilterHeading">
+                <div class="shelf-head">
+                  <div>
+                    <h2 id="religionFilterHeading">Nhóm lĩnh vực Xã hội – Nhân văn</h2>
+                    <p class="shelf-sub">Chọn nhóm chủ đề để khám phá tài liệu (các tôn giáo cụ thể được gắn thẻ chi tiết trên từng sách).</p>
+                  </div>
+                  <div class="shelf-controls">
+                    <label for="religionSourceSelect" class="visually-hidden">Nguồn tài liệu Xã hội – Nhân văn</label>
+                    <select id="religionSourceSelect" class="compact-select" title="Nguồn tài liệu">
+                      <option value="all">Tất cả nguồn</option>
+                      <option value="mine">Sách của bạn</option>
+                      <option value="catalog">Tài liệu giới thiệu</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="science-search-row">
+                  <label for="religionSearchInput" class="visually-hidden">Tìm sách Xã hội – Nhân văn</label>
+                  <input type="search" id="religionSearchInput" class="sidebar-search" placeholder="Tìm theo tên sách, tôn giáo, lịch sử, kinh tế, tâm lý, kinh điển..." autocomplete="off">
+                </div>
+                <div class="genre-chips" id="religionChips" role="group" aria-label="Lọc theo nhóm Xã hội – Nhân văn"></div>
+              </section>
+
+              <section class="discover-shelf" aria-labelledby="religionGridHeading">
+                <div class="shelf-head">
+                  <div>
+                    <h2 id="religionGridHeading">Tủ sách &amp; tài liệu</h2>
+                    <p class="shelf-sub" id="religionResultSummary">Hiển thị tất cả nhóm Xã hội – Nhân văn.</p>
+                  </div>
+                </div>
+                <div class="rec-grid" id="religionGrid"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.5D VIRTUAL BOOK STREET MODE (Inspired by Đường Sách Nguyễn Văn Bình, TP.HCM) -->
+        <section class="street-view" id="streetView" hidden aria-label="Đường Sách Nguyễn Văn Bình 2.5D">
+          <div class="street-canvas-wrap" id="streetCanvasWrap">
+            <canvas id="streetCanvas" tabindex="0" aria-label="Bản đồ Đường Sách tương tác"></canvas>
+
+            <!-- Top-left HUD: Location, Realtime Clock & Online Counter -->
+            <div class="street-hud-top-left">
+              <div class="street-title-pill">
+                <span class="street-online-dot" aria-hidden="true"></span>
+                <div>
+                  <strong>Đường Sách Nguyễn Văn Bình</strong>
+                  <span id="streetOnlineText">7 đang dạo phố · TP.HCM</span>
+                </div>
+                <span class="street-clock-badge" id="streetClockText" title="Thời gian thực">00:00:00</span>
+              </div>
+              <div class="street-hint-pill" id="streetControlsHint">
+                WASD / ↑↓←→ hoặc chạm để đi · E để tương tác
+              </div>
+            </div>
+
+            <!-- Top-right HUD: Realtime / Time, Weather, Landmark & Avatar -->
+            <div class="street-hud-top-right">
+              <div class="street-time-switch" id="streetTimeSwitch" role="group" aria-label="Ánh sáng Đường Sách">
+                <button type="button" class="street-hud-btn is-active" data-tod="auto" title="Theo giờ thực tế">Thực</button>
+                <button type="button" class="street-hud-btn" data-tod="morning" title="Buổi sáng Sài Gòn">Sáng</button>
+                <button type="button" class="street-hud-btn" data-tod="sunset" title="Hoàng hôn Đường Sách">Chiều</button>
+                <button type="button" class="street-hud-btn" data-tod="night" title="Đường sách lên đèn">Đêm</button>
+              </div>
+              <div class="street-time-switch street-weather-switch" id="streetWeatherSwitch" role="group" aria-label="Thời tiết Đường Sách">
+                <button type="button" class="street-hud-btn is-active" data-weather="sunny" title="Trời nắng">☀ Nắng</button>
+                <button type="button" class="street-hud-btn" data-weather="rain" title="Trời mưa Sài Gòn">🌧 Mưa</button>
+                <button type="button" class="street-hud-btn" data-weather="fog" title="Trời sương mù">🌫 Sương</button>
+              </div>
+              <button type="button" class="street-hud-btn street-fireworks-btn" id="btnStreetFireworks" aria-pressed="false" title="Bắn pháo hoa rực rỡ (tự động 22:00 hằng ngày – 20 giây; 0h ngày 1/1, Tết âm lịch, 30/4, 2/9, 24/11 – 15 phút)">🎆 Pháo hoa</button>
+              <button type="button" class="street-hud-btn street-landmark-btn" id="btnStreetCathedral" title="Dạo tới quảng trường ngắm Nhà thờ Đức Bà (chuông tự đổ mỗi giờ thực tế)">⛪ Đức Bà</button>
+              <button type="button" class="street-hud-btn street-stage-btn" id="btnStreetStage" title="Đi tới Sân khấu Âm nhạc & Màn hình LED">🎵 Sân khấu</button>
+              <button type="button" class="street-hud-btn street-avatar-btn" id="btnStreetAvatarColor" title="Trang trí nhân vật của bạn">
+                <span class="street-avatar-dot" id="streetAvatarDot" aria-hidden="true"></span>
+                <span>Tạo hình</span>
+              </button>
+            </div>
+
+            <!-- Context Interact Prompt (shows near a kiosk or reader) -->
+            <button type="button" class="street-interact-prompt" id="btnStreetInteract" hidden>
+              <kbd>E</kbd>
+              <span id="streetInteractLabel">Mở gian hàng</span>
+            </button>
+
+            <!-- Slide-over Kiosk / Reader Drawer -->
+            <aside class="street-drawer" id="streetDrawer" hidden aria-label="Thông tin gian hàng hoặc độc giả">
+              <div class="street-drawer-head">
+                <div>
+                  <span class="street-drawer-kicker" id="streetDrawerKicker">Gian hàng</span>
+                  <h2 id="streetDrawerTitle">Tên gian hàng</h2>
+                </div>
+                <button type="button" class="icon-btn icon-btn-sm" id="btnCloseStreetDrawer" aria-label="Đóng">✕</button>
+              </div>
+              <p class="street-drawer-desc" id="streetDrawerDesc"></p>
+              <div class="street-drawer-list" id="streetDrawerList"></div>
+            </aside>
+
+            <!-- Bottom HUD: Quick Emotes & Live Chat -->
+            <div class="street-hud-bottom">
+              <div class="street-emotes" role="group" aria-label="Biểu cảm nhanh">
+                <button type="button" class="street-emote-btn" data-emote="👋 Chào mọi người!" title="Vẫy tay chào">👋</button>
+                <button type="button" class="street-emote-btn" data-emote="❤ Cuốn này hay quá!" title="Yêu thích">❤</button>
+                <button type="button" class="street-emote-btn" data-emote="☕ Mời cà phê sách nhé!" title="Mời cà phê">☕</button>
+                <button type="button" class="street-emote-btn" data-emote="📚 Có ai gợi ý truyện không?" title="Xin gợi ý">📚</button>
+              </div>
+              <form class="street-chat-form" id="streetChatForm">
+                <label for="streetChatInput" class="visually-hidden">Trò chuyện trên Đường Sách</label>
+                <input type="text" id="streetChatInput" maxlength="90" placeholder="Nhắn gì đó với người đọc xung quanh..." autocomplete="off">
+                <button type="submit" class="btn btn-primary btn-sm">Gửi</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- NOTES / WORLDBUILDING MODE -->
+        <section class="notes-view" id="notesView" hidden aria-label="Hồ sơ nhân vật, bối cảnh và dàn ý">
+          <div class="notes-header">
+            <div class="notes-tabs" role="tablist" aria-label="Loại hồ sơ">
+              <button type="button" class="notes-tab is-active" role="tab" aria-selected="true" data-ntype="characters">Nhân vật</button>
+              <button type="button" class="notes-tab" role="tab" aria-selected="false" data-ntype="world">Bối cảnh</button>
+              <button type="button" class="notes-tab" role="tab" aria-selected="false" data-ntype="outline">Dàn ý</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNotesAdd">+ Thêm mới</button>
+          </div>
+
+          <div class="notes-scroll">
+            <div class="notes-grid" id="notesGrid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Floating Quick Launcher for 2.5D Book Street (always accessible, zero topbar crowding) -->
+    <button type="button" class="fab-book-street" id="btnFabBookStreet" title="Mở Đường Sách Nguyễn Văn Bình 2.5D" aria-label="Mở Đường Sách Nguyễn Văn Bình 2.5D">
+      <span aria-hidden="true">🏛</span>
+      <span>Đường Sách</span>
+    </button>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar" id="statusbar">
+      <div class="status-left">
+        <span id="statusWordCount">0 từ</span>
+        <span class="status-dot status-sep-hide-sm" aria-hidden="true">·</span>
+        <span id="statusCharCount">0 ký tự</span>
+        <span class="status-dot status-sep-hide-sm" aria-hidden="true">·</span>
+        <span id="statusReadTime">0 phút đọc</span>
+      </div>
+      <div class="status-right">
+        <span class="save-indicator" id="saveIndicator" role="status" aria-live="polite">Đã lưu</span>
+        <button type="button" class="status-link" id="btnShortcuts" title="Xem phím tắt">Phím tắt</button>
+      </div>
+    </footer>
+
+    <!-- Floating Exit Pill in Focus Mode -->
+    <div class="focus-hud" id="focusHud" hidden>
+      <span id="focusWordCount">0 từ</span>
+      <span class="status-dot" aria-hidden="true">·</span>
+      <button type="button" class="focus-hud-btn" data-theme-cycle id="btnFocusTheme" title="Đổi giao diện màu">Màu</button>
+      <button type="button" class="focus-hud-btn" id="btnExitFocus" title="Thoát chế độ tập trung (Esc)">Thoát tập trung</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ==================== NATIVE MODAL DIALOGS ==================== -->
+
+  <!-- Story Library / Switcher Dialog -->
+  <dialog id="dlgLibrary" class="app-dialog dialog-wide" closedby="any" aria-labelledby="dlgLibraryTitle">
+    <div class="dialog-header">
+      <h1 id="dlgLibraryTitle">Tủ truyện của bạn</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Đóng">✕</button></form>
+    </div>
+    <div class="dialog-body">
+      <div class="library-toolbar">
+        <div class="library-search-wrap">
+          <label for="librarySearchInput" class="visually-hidden">Tìm truyện trong tủ truyện</label>
+          <input type="search" id="librarySearchInput" class="sidebar-search" placeholder="Tìm theo tên truyện, tác giả, thể loại, thẻ..." autocomplete="off">
+        </div>
+        <div class="genre-chips" id="libraryGenreChips" role="group" aria-label="Lọc theo thể loại truyện"></div>
+      </div>
+      <div class="library-list" id="libraryList"></div>
+    </div>
+    <div class="dialog-footer">
+      <form method="dialog">
+        <button type="submit" class="btn btn-secondary">Đóng</button>
+      </form>
+      <button type="button" class="btn btn-primary" id="btnLibNewStory">+ Tạo truyện mới</button>
+    </div>
+  </dialog>
+
+  <!-- Create / Edit Story Metadata Dialog -->
+  <dialog id="dlgStory" class="app-dialog" closedby="any" aria-labelledby="dlgStoryTitle">
+    <form id="formStory" method="dialog">
+      <div class="dialog-header">
+        <h1 id="dlgStoryTitle">Tạo truyện mới</h1>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng">✕</button>
+      </div>
+      <div class="dialog-body form-stack">
+        <div class="field">
+          <label for="storyTitleInput">Tên truyện <span class="req">*</span></label>
+          <input type="text" id="storyTitleInput" required maxlength="140" placeholder="Ví dụ: Bức Thư Không Địa Chỉ" autofocus>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="storyContentTypeInput">Loại tác phẩm</label>
+            <select id="storyContentTypeInput">
+              <option value="story">Truyện / Sáng tác</option>
+              <option value="science_book">Sách khoa học</option>
+              <option value="science_article">Bài báo khoa học</option>
+              <option value="science_analysis">Phân tích khoa học</option>
+              <option value="religion_book">Sách tôn giáo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="storyAuthorInput">Bút danh / Tác giả</label>
+            <input type="text" id="storyAuthorInput" maxlength="80" placeholder="Tên tác giả">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="storyGenreInput">Thể loại chính</label>
+            <select id="storyGenreInput">
+              <option value="Truyện ngắn">Truyện ngắn</option>
+              <option value="Tiểu thuyết">Tiểu thuyết</option>
+              <option value="Tình cảm">Tình cảm</option>
+              <option value="Đời thường">Đời thường</option>
+              <option value="Kỳ ảo / Huyền huyễn">Kỳ ảo / Huyền huyễn</option>
+              <option value="Khoa học viễn tưởng">Khoa học viễn tưởng</option>
+              <option value="Trinh thám / Kinh dị">Trinh thám / Kinh dị</option>
+              <option value="Lịch sử / Cổ đại">Lịch sử / Cổ đại</option>
+              <option value="Phiêu lưu">Phiêu lưu</option>
+              <option value="Tản văn / Hồi ký">Tản văn / Hồi ký</option>
+              <option value="Khoa học – Kỹ thuật">Khoa học – Kỹ thuật</option>
+              <option value="Xã hội – Nhân văn">Xã hội – Nhân văn</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div class="field" id="storyScienceFieldWrap" hidden>
+            <label for="storyScienceFieldInput">Nhóm Khoa học – Kỹ thuật</label>
+            <select id="storyScienceFieldInput"></select>
+          </div>
+          <div class="field" id="storyReligionWrap" hidden>
+            <label for="storyReligionInput">Nhóm Xã hội – Nhân văn</label>
+            <select id="storyReligionInput"></select>
+          </div>
+        </div>
+        <div class="field" id="storyReferencesWrap" hidden>
+          <label for="storyReferencesInput">Nguồn tham khảo / Tài liệu trích dẫn (mỗi dòng một nguồn)</label>
+          <textarea id="storyReferencesInput" rows="3" placeholder="Ví dụ:&#10;Einstein, A. (1905). Zur Elektrodynamik bewegter Körper. Annalen der Physik, 17, 891–921.&#10;IPCC. (2021). Climate Change 2021: The Physical Science Basis (AR6 Working Group I)."></textarea>
+          <span class="field-hint">Hãy kiểm tra kỹ tên tác giả, năm xuất bản, tên đầy đủ, tạp chí/NXB và đường dẫn DOI trước khi đăng trích dẫn.</span>
+        </div>
+        <div class="field">
+          <label for="storyTagsInput">Thẻ phân loại phụ (cách nhau bởi dấu phẩy)</label>
+          <input type="text" id="storyTagsInput" maxlength="180" placeholder="Ví dụ: chữa lành, đô thị, mùa mưa, bí ẩn">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="storyGoalInput">Mục tiêu viết mỗi ngày (từ)</label>
+            <input type="number" id="storyGoalInput" min="100" max="50000" step="100" value="1000">
+          </div>
+          <div class="field">
+            <label for="storyColorInput">Màu nhãn truyện</label>
+            <select id="storyColorInput">
+              <option value="#2f5d62">Xanh mực</option>
+              <option value="#9b3d3d">Đỏ son</option>
+              <option value="#8a6227">Vàng hổ phách</option>
+              <option value="#4f5d95">Chàm đêm</option>
+              <option value="#4e6e48">Rêu rừng</option>
+              <option value="#7a4e6b">Mận chín</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="storySynopsisInput">Tóm tắt / Giới thiệu</label>
+          <textarea id="storySynopsisInput" rows="3" placeholder="Một vài dòng giới thiệu cốt truyện hoặc cảm hứng..."></textarea>
+        </div>
+        <div class="safe-publish-box">
+          <p class="safe-publish-title">Quyền tự do &amp; không gian an toàn</p>
+          <label class="checkbox-row">
+            <input type="checkbox" id="storyPublishedInput">
+            <span><strong>Đăng lên mục Khám phá</strong> (hiện lưu cục bộ trên trình duyệt này)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="storyAnonymousInput">
+            <span><strong>Đăng ẩn danh</strong> (hiển thị là “Người kể ẩn danh”)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="storyAllowCommentsInput" checked>
+            <span><strong>Mở góc lắng nghe &amp; khích lệ</strong> (bỏ chọn nếu bạn muốn giữ không gian yên lặng)</span>
+          </label>
+        </div>
+      </div>
+      <div class="dialog-footer dialog-footer-split">
+        <div>
+          <button type="button" class="btn btn-danger-ghost" id="btnStoryDelete" hidden>Xóa truyện</button>
+        </div>
+        <div class="footer-right">
+          <button type="submit" value="cancel" class="btn btn-secondary" formnovalidate>Hủy</button>
+          <button type="submit" value="save" class="btn btn-primary" id="btnStorySave">Lưu truyện</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Create / Edit Note Entry (Character / World / Outline) -->
+  <dialog id="dlgNote" class="app-dialog" closedby="any" aria-labelledby="dlgNoteTitle">
+    <form id="formNote" method="dialog">
+      <div class="dialog-header">
+        <h1 id="dlgNoteTitle">Thêm hồ sơ</h1>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng">✕</button>
+      </div>
+      <div class="dialog-body form-stack">
+        <div class="field">
+          <label for="noteNameInput" id="noteNameLabel">Tên <span class="req">*</span></label>
+          <input type="text" id="noteNameInput" required maxlength="140" placeholder="Nhập tên..." autofocus>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="noteTagInput" id="noteTagLabel">Vai trò / Phân loại</label>
+            <input type="text" id="noteTagInput" maxlength="80" placeholder="Ví dụ: Nhân vật chính">
+          </div>
+          <div class="field" id="noteExtraField">
+            <label for="noteExtraInput" id="noteExtraLabel">Thuộc tính phụ</label>
+            <input type="text" id="noteExtraInput" maxlength="120" placeholder="">
+          </div>
+        </div>
+        <div class="field" id="noteChapterLinkField" hidden>
+          <label for="noteChapterSelect">Gắn với chương</label>
+          <select id="noteChapterSelect"></select>
+        </div>
+        <div class="field">
+          <label for="noteDetailInput" id="noteDetailLabel">Mô tả chi tiết</label>
+          <textarea id="noteDetailInput" rows="5" placeholder="Ghi chú ngoại hình, tính cách, quy tắc, diễn biến..."></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer dialog-footer-split">
+        <div>
+          <button type="button" class="btn btn-danger-ghost" id="btnNoteDelete" hidden>Xóa mục</button>
+        </div>
+        <div class="footer-right">
+          <button type="submit" value="cancel" class="btn btn-secondary" formnovalidate>Hủy</button>
+          <button type="submit" value="save" class="btn btn-primary">Lưu lại</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Export & Backup Dialog -->
+  <dialog id="dlgExport" class="app-dialog dialog-wide" closedby="any" aria-labelledby="dlgExportTitle">
+    <div class="dialog-header">
+      <h1 id="dlgExportTitle">Xuất bản &amp; Sao lưu dữ liệu</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Đóng">✕</button></form>
+    </div>
+    <div class="dialog-body export-grid">
+      <section class="export-card">
+        <h2>Xuất truyện đang mở</h2>
+        <div class="field">
+          <label for="exportScopeSelect">Phạm vi xuất</label>
+          <select id="exportScopeSelect">
+            <option value="story">Toàn bộ truyện (tất cả chương)</option>
+            <option value="chapter">Chỉ chương đang mở</option>
+          </select>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="exportIncludeNotes" checked>
+          <span>Kèm hồ sơ nhân vật, bối cảnh &amp; dàn ý (khi xuất toàn truyện)</span>
+        </label>
+        <div class="export-actions">
+          <button type="button" class="btn btn-primary" id="btnExportMd">Tải Markdown (.md)</button>
+          <button type="button" class="btn btn-secondary" id="btnExportTxt">Tải TXT (.txt)</button>
+          <button type="button" class="btn btn-secondary" id="btnExportHtml">Tải HTML (.html)</button>
+          <button type="button" class="btn btn-secondary" id="btnExportPrint">In / Lưu PDF</button>
+        </div>
+      </section>
+
+      <section class="export-card">
+        <h2>Local App &amp; Định dạng .notestory v2</h2>
+        <p class="muted-text" id="serverStorageStatus">Đang kiểm tra bộ nhớ IndexedDB cục bộ...</p>
+        <p class="muted-text">Ứng dụng chạy hoàn toàn cục bộ trên thiết bị (offline). Gói <code>.notestory</code> v2 tự tách riêng ảnh bìa, gắn metadata và mã kiểm tra <strong>SHA-256</strong>.</p>
+        <div class="export-actions">
+          <button type="button" class="btn btn-primary" id="btnInstallPwa" hidden>Cài ứng dụng lên máy</button>
+          <button type="button" class="btn btn-primary" id="btnBackupNotestory">Tải gói truyện (.notestory v2)</button>
+          <button type="button" class="btn btn-secondary" id="btnSyncServerNow">Lưu ngay vào IndexedDB</button>
+          <button type="button" class="btn btn-secondary" id="btnBackupJson">Sao lưu JSON tương thích (.json)</button>
+          <button type="button" class="btn btn-secondary" id="btnBackupJsonPublic">Xuất JSON chia sẻ (ẩn danh &amp; bỏ riêng tư)</button>
+          <button type="button" class="btn btn-secondary" id="btnRestoreJsonMerge">Nhập .notestory / .json (gộp thêm)</button>
+          <button type="button" class="btn btn-danger-ghost" id="btnRestoreJsonReplace">Nhập .notestory / .json (thay thế)</button>
+          <button type="button" class="btn btn-danger-ghost" id="btnWipeLocalData">Xóa toàn bộ dữ liệu khỏi trình duyệt</button>
+        </div>
+        <input type="file" id="jsonFileInput" accept=".notestory,.json,application/json" hidden>
+      </section>
+    </div>
+    <div class="dialog-footer">
+      <form method="dialog">
+        <button type="submit" class="btn btn-secondary">Đóng</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Translation Dialog -->
+  <dialog id="dlgTranslate" class="app-dialog dialog-wide" closedby="any" aria-labelledby="dlgTranslateTitle">
+    <div class="dialog-header">
+      <h1 id="dlgTranslateTitle">Dịch tự động văn bản đa ngôn ngữ</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Đóng">✕</button></form>
+    </div>
+    <div class="dialog-body form-stack">
+      <div class="field-row translate-langs-row">
+        <div class="field">
+          <label for="translateSourceSelect">Ngôn ngữ gốc</label>
+          <select id="translateSourceSelect">
+            <option value="auto">Tự động nhận diện (dùng khi chọn dịch trực tuyến)</option>
+            <option value="vi" selected>Tiếng Việt (vi)</option>
+            <option value="en">Tiếng Anh (en)</option>
+            <option value="ja">Tiếng Nhật (ja)</option>
+            <option value="ko">Tiếng Hàn (ko)</option>
+            <option value="zh-CN">Tiếng Trung Giản thể (zh-CN)</option>
+            <option value="zh-TW">Tiếng Trung Phồn thể (zh-TW)</option>
+            <option value="fr">Tiếng Pháp (fr)</option>
+            <option value="de">Tiếng Đức (de)</option>
+            <option value="it">Tiếng Ý (it)</option>
+            <option value="es">Tiếng Tây Ban Nha (es)</option>
+            <option value="pt">Tiếng Bồ Đào Nha (pt)</option>
+            <option value="ru">Tiếng Nga (ru)</option>
+            <option value="th">Tiếng Thái (th)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="translateTargetSelect">Dịch sang</label>
+          <select id="translateTargetSelect">
+            <option value="en" selected>Tiếng Anh (English)</option>
+            <option value="vi">Tiếng Việt (Vietnamese)</option>
+            <option value="ja">Tiếng Nhật (日本語)</option>
+            <option value="ko">Tiếng Hàn (한국어)</option>
+            <option value="zh-CN">Tiếng Trung Giản thể (简体中文)</option>
+            <option value="zh-TW">Tiếng Trung Phồn thể (繁體中文)</option>
+            <option value="fr">Tiếng Pháp (Français)</option>
+            <option value="de">Tiếng Đức (Deutsch)</option>
+            <option value="it">Tiếng Ý (Italiano)</option>
+            <option value="es">Tiếng Tây Ban Nha (Español)</option>
+            <option value="pt">Tiếng Bồ Đào Nha (Português)</option>
+            <option value="ru">Tiếng Nga (Русский)</option>
+            <option value="th">Tiếng Thái (ไทย)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="translate-engine-row">
+        <button type="button" class="btn btn-primary btn-sm" id="btnRunTranslate">Dịch tự động</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnOpenGoogleTranslate">Mở trong Google Dịch</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCopySourceText">Sao chép bản gốc</button>
+        <span class="translate-status" id="translateStatus" role="status" aria-live="polite"></span>
+      </div>
+
+      <p class="translate-note" id="translateNote">
+        <strong>Lưu ý riêng tư:</strong> Ưu tiên <strong>Translator API nội bộ</strong> (xử lý ngay trên máy) nếu trình duyệt hỗ trợ. Khi dùng <em>MyMemory API</em> hoặc nút <em>Mở trong Google Dịch</em>, nội dung văn bản sẽ được gửi ra dịch vụ bên ngoài qua địa chỉ GET (có thể nằm trong lịch sử trình duyệt / nhật ký mạng). <strong>Không dùng</strong> cho bản thảo mật hoặc thông tin cá nhân nhạy cảm.
+      </p>
+
+      <div class="translate-panes">
+        <div class="field">
+          <label for="translateSourcePreview">Bản gốc (có thể dán đoạn văn bất kỳ để dịch)</label>
+          <textarea id="translateSourcePreview" rows="8" placeholder="Nội dung chương hiện tại sẽ xuất hiện tại đây..."></textarea>
+        </div>
+        <div class="field">
+          <label for="translateOutputPreview">Bản dịch</label>
+          <textarea id="translateOutputPreview" rows="8" placeholder="Kết quả dịch sẽ hiển thị tại đây..." readonly></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-footer dialog-footer-split">
+      <div class="footer-right">
+        <button type="button" class="btn btn-secondary" id="btnCopyTranslation" disabled>Sao chép bản dịch</button>
+        <button type="button" class="btn btn-secondary" id="btnApplyTranslationReader" disabled>Xem trong Đọc thử</button>
+        <button type="button" class="btn btn-primary" id="btnSaveTranslatedChapter" disabled>Lưu thành chương mới</button>
+      </div>
+      <form method="dialog"><button type="submit" class="btn btn-ghost">Đóng</button></form>
+    </div>
+  </dialog>
+
+  <!-- Anonymous Local Account Dialog -->
+  <dialog id="dlgAccount" class="app-dialog" closedby="any" aria-labelledby="dlgAccountTitle">
+    <div class="dialog-header">
+      <h1 id="dlgAccountTitle">Tài khoản ẩn danh</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Đóng">✕</button></form>
+    </div>
+    <div class="dialog-body form-stack">
+      <p class="translate-note">
+        <strong>Riêng tư &amp; không cần email:</strong> Tài khoản hiện được tạo và lưu <strong>cục bộ trên trình duyệt này</strong> (không gửi lên máy chủ). Mật khẩu tùy chọn được băm một chiều (SHA-256 + muối ngẫu nhiên) bằng Web Crypto API — không bao giờ lưu mật khẩu dạng văn bản thuần.
+      </p>
+
+      <div class="account-tabs" role="tablist" aria-label="Quản lý tài khoản">
+        <button type="button" class="notes-tab is-active" role="tab" aria-selected="true" data-atab="current" id="atabCurrent">Hiện tại</button>
+        <button type="button" class="notes-tab" role="tab" aria-selected="false" data-atab="create" id="atabCreate">Tạo mới ẩn danh</button>
+        <button type="button" class="notes-tab" role="tab" aria-selected="false" data-atab="switch" id="atabSwitch">Chuyển / Đăng nhập</button>
+      </div>
+
+      <!-- Current Account Panel -->
+      <section id="accPanelCurrent" class="form-stack">
+        <div class="acc-profile-card">
+          <span class="acc-avatar" id="accCurrentAvatar" aria-hidden="true">K</span>
+          <div>
+            <div class="acc-name" id="accCurrentName">Khách (mặc định)</div>
+            <div class="acc-sub" id="accCurrentMeta">Dùng chung trên trình duyệt này</div>
+          </div>
+        </div>
+
+        <form id="formAccountProfile" class="form-stack" hidden>
+          <div class="field">
+            <label for="accEditPenName">Bút danh hiển thị (có thể đổi bất cứ lúc nào)</label>
+            <input type="text" id="accEditPenName" maxlength="60" placeholder="Để trống nếu muốn dùng mã ẩn danh">
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="accEditDefaultAnon" checked>
+            <span>Mặc định bật <strong>Đăng ẩn danh</strong> khi tạo tác phẩm mới</span>
+          </label>
+          <div class="footer-right">
+            <button type="submit" class="btn btn-primary btn-sm">Lưu thông tin</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAccountLogout">Đăng xuất về Khách</button>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="btnAccountDelete">Xóa tài khoản</button>
+          </div>
+        </form>
+
+        <div id="accGuestHint" class="muted-text">
+          Bạn đang ở chế độ Khách. Chuyển sang thẻ <strong>Tạo mới ẩn danh</strong> để tạo một không gian viết riêng biệt (có thể đặt mật khẩu bảo vệ cục bộ trên máy này).
+        </div>
+      </section>
+
+      <!-- Create Anonymous Account Panel -->
+      <section id="accPanelCreate" hidden>
+        <form id="formAccountCreate" class="form-stack">
+          <div class="field">
+            <label for="accNewHandle">Mã ẩn danh (không cần tên thật / email)</label>
+            <div class="handle-input-row">
+              <input type="text" id="accNewHandle" required maxlength="40" placeholder="Ví dụ: Người Kể #4829">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnRandomHandle">Ngẫu nhiên</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="accNewPenName">Bút danh riêng (tùy chọn)</label>
+            <input type="text" id="accNewPenName" maxlength="60" placeholder="Có thể bỏ trống để hoàn toàn ẩn danh">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="accNewPassword">Mật khẩu bảo vệ cục bộ (tùy chọn)</label>
+              <input type="password" id="accNewPassword" autocomplete="new-password" minlength="4" maxlength="100" placeholder="Tối thiểu 4 ký tự nếu đặt">
+            </div>
+            <div class="field">
+              <label for="accNewColor">Màu đại diện</label>
+              <select id="accNewColor">
+                <option value="#2f5d62">Xanh mực</option>
+                <option value="#4f5d95">Chàm đêm</option>
+                <option value="#9b3d3d">Đỏ son</option>
+                <option value="#4e6e48">Rêu rừng</option>
+                <option value="#8a6227">Hổ phách</option>
+                <option value="#7a4e6b">Mận chín</option>
+              </select>
+            </div>
+          </div>
+          <span class="field-hint" id="accCreateStatus"></span>
+          <div class="footer-right">
+            <button type="submit" class="btn btn-primary">Tạo tài khoản &amp; Bắt đầu viết</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Switch / Login Account Panel -->
+      <section id="accPanelSwitch" class="form-stack" hidden>
+        <div id="accList" class="acc-list"></div>
+        <form id="formAccountLogin" class="form-stack acc-login-box" hidden>
+          <p class="muted-text" id="accLoginTargetLabel">Nhập mật khẩu để mở tài khoản:</p>
+          <div class="handle-input-row">
+            <label for="accLoginPassword" class="visually-hidden">Mật khẩu tài khoản</label>
+            <input type="password" id="accLoginPassword" autocomplete="current-password" placeholder="Nhập mật khẩu...">
+            <button type="submit" class="btn btn-primary btn-sm">Mở khóa</button>
+          </div>
+          <span class="field-hint is-error" id="accLoginError"></span>
+        </form>
+      </section>
+    </div>
+    <div class="dialog-footer">
+      <form method="dialog"><button type="submit" class="btn btn-secondary">Đóng</button></form>
+    </div>
+  </dialog>
+
+  <!-- Book Cover Decorator Studio Dialog -->
+  <dialog id="dlgCover" class="app-dialog dialog-cover" closedby="any" aria-labelledby="dlgCoverTitle">
+    <div class="dialog-header">
+      <h1 id="dlgCoverTitle">Trang trí bìa, gáy &amp; bìa sau</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Đóng">✕</button></form>
+    </div>
+    <div class="dialog-body cover-studio-grid">
+      <!-- Live Book Preview (Flat Jacket + Interactive 3D Hardcover) -->
+      <section class="cover-preview-stage" aria-label="Xem trước áo sách">
+        <div class="preview-mode-switch" role="group" aria-label="Chế độ xem trước bìa">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPreview3D" aria-pressed="true">Sách 3D</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPreviewFlat" aria-pressed="false">Trải phẳng</button>
+        </div>
+
+        <!-- 3D Hardcover Stage -->
+        <div class="book-3d-stage" id="book3dStage" data-stage-bg="slate" data-stage-lighting="moonlight" title="Kéo chuột hoặc chạm để xoay sách 3D">
+          <div class="stage-backdrop-layer" id="book3dBackdropLayer" aria-hidden="true"></div>
+          <div class="stage-lighting-layer" aria-hidden="true"></div>
+          <div class="stage-table-surface" aria-hidden="true"></div>
+          <div class="stage-props-layer" id="book3dPropsLayer" aria-hidden="true"></div>
+          <div class="book-3d" id="book3dModel">
+            <div class="book-3d-face book-3d-front" id="book3dFront"></div>
+            <div class="book-3d-face book-3d-spine" id="book3dSpine"></div>
+            <div class="book-3d-face book-3d-back" id="book3dBack"></div>
+            <div class="book-3d-face book-3d-pages-right" aria-hidden="true"></div>
+            <div class="book-3d-face book-3d-pages-top" aria-hidden="true"></div>
+            <div class="book-3d-face book-3d-pages-bottom" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="book-3d-angles" id="book3dAngles" role="group" aria-label="Góc nhìn sách 3D">
+          <button type="button" class="tool-btn" data-angle="front">Bìa trước</button>
+          <button type="button" class="tool-btn" data-angle="spine">Gáy sách</button>
+          <button type="button" class="tool-btn" data-angle="back">Bìa sau</button>
+          <button type="button" class="tool-btn" id="btnToggleAutoSpin" aria-pressed="false">Tự xoay</button>
+        </div>
+
+        <div class="book-3d-bg-panel" id="book3dBgRow">
+          <div class="book-3d-bg-row">
+            <span class="book-3d-bg-label">Nền 3D</span>
+            <div class="book-3d-bg-swatches" id="book3dBgPicker" role="radiogroup" aria-label="Chọn màu nền xem trước 3D">
+              <button type="button" class="stage-bg-swatch" data-bg="slate" role="radio" aria-checked="true" title="Studio xanh đậm" aria-label="Studio xanh đậm"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="wood" role="radio" aria-checked="false" title="Gỗ ấm" aria-label="Gỗ ấm"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="charcoal" role="radio" aria-checked="false" title="Than chì" aria-label="Than chì"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="sage" role="radio" aria-checked="false" title="Xanh rêu dịu" aria-label="Xanh rêu dịu"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="light" role="radio" aria-checked="false" title="Sáng tối giản" aria-label="Sáng tối giản"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="oriental_red" role="radio" aria-checked="false" title="Sơn son Phương Đông" aria-label="Sơn son Phương Đông"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="ink_wash" role="radio" aria-checked="false" title="Thủy mặc Cổ phong" aria-label="Thủy mặc Cổ phong"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="jade_palace" role="radio" aria-checked="false" title="Ngọc bích Á Đông" aria-label="Ngọc bích Á Đông"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="royal_velvet" role="radio" aria-checked="false" title="Nhung xanh Châu Âu" aria-label="Nhung xanh Châu Âu"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="baroque_gold" role="radio" aria-checked="false" title="Cổ điển Phương Tây" aria-label="Cổ điển Phương Tây"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="forest_mist" role="radio" aria-checked="false" title="Rừng sương sớm" aria-label="Rừng sương sớm"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="nature_sun" role="radio" aria-checked="false" title="Thiên nhiên nắng ấm" aria-label="Thiên nhiên nắng ấm"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="stream_jade" role="radio" aria-checked="false" title="Suối ngọc xanh" aria-label="Suối ngọc xanh"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="ocean_deep" role="radio" aria-checked="false" title="Biển xanh sâu thẳm" aria-label="Biển xanh sâu thẳm"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="ocean_sunset" role="radio" aria-checked="false" title="Hoàng hôn trên biển" aria-label="Hoàng hôn trên biển"></button>
+              <button type="button" class="stage-bg-swatch" data-bg="cafe_warm" role="radio" aria-checked="false" title="Quán cà phê ấm áp" aria-label="Quán cà phê ấm áp"></button>
+            </div>
+          </div>
+          <div class="book-3d-decor-row">
+            <label for="book3dBackdropSelect" class="book-3d-bg-label">Cảnh nền</label>
+            <select id="book3dBackdropSelect" class="compact-select">
+              <option value="none">Trống</option>
+              <option value="dragon">Rồng Phương Đông</option>
+              <option value="ink_painting">Tranh thủy mặc</option>
+              <option value="curtain_chandelier">Rèm &amp; Đèn chùm</option>
+              <option value="western_library">Kệ sách Phương Tây</option>
+              <option value="forest">Rừng cây</option>
+              <option value="nature">Tự nhiên</option>
+              <option value="stream">Sông suối</option>
+              <option value="ocean">Biển cả</option>
+              <option value="cafe">Quán cà phê</option>
+            </select>
+            <label for="book3dPropsSelect" class="book-3d-bg-label">Bàn</label>
+            <select id="book3dPropsSelect" class="compact-select">
+              <option value="none">Không</option>
+              <option value="oriental_desk">Phương Đông</option>
+              <option value="western_desk">Phương Tây</option>
+              <option value="both">Đông – Tây</option>
+            </select>
+          </div>
+          <div class="book-3d-decor-row">
+            <label for="book3dLightingSelect" class="book-3d-bg-label">Ánh sáng</label>
+            <select id="book3dLightingSelect" class="compact-select">
+              <option value="auto">Tự động</option>
+              <option value="sunbeams">Tia nắng</option>
+              <option value="candle">Ánh nến ấm</option>
+              <option value="moonlight">Trăng bạc</option>
+              <option value="studio">Đèn studio</option>
+              <option value="off">Tắt</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Flat Spread Jacket Stage -->
+        <div class="book-jacket" id="coverJacketPreview" hidden>
+          <div class="jacket-back" id="previewBackCover">
+            <div class="jacket-back-top">
+              <span class="jacket-back-genre" id="prevBackGenre">Truyện ngắn</span>
+              <span class="jacket-back-emblem" id="prevBackEmblem" aria-hidden="true">✒</span>
+            </div>
+            <p class="jacket-back-blurb" id="prevBackBlurb"></p>
+            <div class="jacket-back-footer" id="prevBackFooter">Notestory · Mỗi người một câu chuyện</div>
+          </div>
+          <div class="jacket-spine" id="previewSpine" data-spine="solid">
+            <span class="jacket-spine-text" id="prevSpineText">Tên sách</span>
+            <span class="jacket-spine-emblem" id="prevSpineEmblem" aria-hidden="true">✒</span>
+          </div>
+          <div class="jacket-front-wrap" id="previewFrontWrap"></div>
+        </div>
+
+        <p class="cover-preview-hint" id="coverPreviewHint">Kéo ngang/dọc để xoay <strong>sách 3D</strong> và xem bìa trước, gáy sách, bìa sau.</p>
+      </section>
+
+      <!-- Customization Controls -->
+      <form id="formCover" class="cover-controls-col form-stack">
+        <!-- Custom Personal Cover Image Upload -->
+        <div class="field cover-upload-box">
+          <span class="rating-label">Ảnh bìa cá nhân (tùy chọn)</span>
+          <div class="cover-upload-actions">
+            <input type="file" id="coverImageFileInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+            <button type="button" class="btn btn-primary btn-sm" id="btnUploadCoverImage">Tải ảnh bìa lên</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnRemoveCoverImage" hidden>Xóa ảnh</button>
+          </div>
+          <p class="field-hint cover-upload-hint" id="coverImageStatus">Hỗ trợ JPG, PNG, WebP, GIF — tự động nén vừa khung để lưu cục bộ.</p>
+          <div class="cover-image-options" id="coverImageOptions" hidden>
+            <div class="field">
+              <label for="coverImageFitSelect">Cách hiển thị ảnh</label>
+              <select id="coverImageFitSelect" class="compact-select">
+                <option value="cover">Phủ kín bìa</option>
+                <option value="contain">Hiển thị trọn ảnh</option>
+              </select>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="coverImageOverlayInput" checked>
+              <span>Lớp phủ dịu giúp chữ dễ đọc</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="coverHideTitleInput">
+              <span>Chỉ hiển thị ảnh (ẩn chữ trên bìa)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="coverPrimaryColor">Màu nền bìa chính</label>
+            <div class="color-input-row">
+              <input type="color" id="coverPrimaryColor" value="#2f5d62" aria-label="Chọn màu nền bìa chính">
+              <span class="color-hex-label" id="coverPrimaryHex">#2F5D62</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="coverAccentColor">Màu chữ / khung / họa tiết</label>
+            <div class="color-input-row">
+              <input type="color" id="coverAccentColor" value="#f8eed4" aria-label="Chọn màu chữ và khung">
+              <span class="color-hex-label" id="coverAccentHex">#F8EED4</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="rating-label">Bảng màu nền gợi ý nhanh</span>
+          <div class="swatch-row" id="coverPrimarySwatches" role="group" aria-label="Chọn nhanh màu nền bìa"></div>
+        </div>
+
+        <div class="field">
+          <span class="rating-label">Bảng màu chữ, khung &amp; họa tiết</span>
+          <div class="swatch-row" id="coverAccentSwatches" role="group" aria-label="Chọn nhanh màu chữ và khung"></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="coverTemplateSelect">Thiết kế bìa trước</label>
+            <select id="coverTemplateSelect">
+              <option value="classic">Cổ điển khung kép</option>
+              <option value="minimal">Tối giản hiện đại</option>
+              <option value="arch">Vòm nghệ thuật</option>
+              <option value="band">Dải băng biên tập</option>
+              <option value="gradient">Chuyển sắc mộng mơ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="coverSpineSelect">Thiết kế gáy sách</label>
+            <select id="coverSpineSelect">
+              <option value="solid">Gáy trơn đồng màu</option>
+              <option value="ribbed">Gáy gân cổ điển</option>
+              <option value="contrast">Gáy phối màu tương phản</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="coverTitleFontSelect">Kiểu chữ tiêu đề</label>
+          <select id="coverTitleFontSelect">
+            <option value="default">Theo mẫu bìa</option>
+            <option value="playfair-sc">Playfair Display SC · Hoa nhỏ cổ điển</option>
+            <option value="cormorant-sc">Cormorant SC · Hoa nhỏ thanh mảnh</option>
+            <option value="playfair">Playfair Display · Cổ điển thanh lịch</option>
+            <option value="cormorant">Cormorant Garamond · Nghiêng mềm mại</option>
+            <option value="oswald">Oswald · Hoa gọn hiện đại</option>
+            <option value="anton">Anton · Hoa đậm mạnh mẽ</option>
+            <option value="bungee">Bungee · Hoa trẻ trung nổi bật</option>
+            <option value="paytone">Paytone One · Tròn ngọt ngào</option>
+            <option value="dancing">Dancing Script · Viết tay mềm mại</option>
+            <option value="greatvibes">Great Vibes · Thư pháp hoa mỹ</option>
+            <option value="lobster">Lobster · Nét bút bay bướm</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="rating-label">Logo / Biểu tượng trang trí</span>
+          <div class="emblem-cat-tabs" id="coverEmblemCats" role="tablist" aria-label="Phân loại logo bìa sách"></div>
+          <div class="emblem-picker" id="coverEmblemPicker" role="group" aria-label="Chọn biểu tượng bìa sách"></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="coverEmblemSizeRange">Kích cỡ logo (<span id="coverEmblemSizeLabel">1.0×</span>)</label>
+            <input type="range" id="coverEmblemSizeRange" class="cover-range-input" min="0.6" max="2.0" step="0.1" value="1">
+          </div>
+          <div class="field">
+            <span class="rating-label">Vị trí đặt logo</span>
+            <div class="emblem-pos-grid" id="coverEmblemPosGrid" role="radiogroup" aria-label="Chọn vị trí đặt logo trên bìa">
+              <button type="button" class="pos-btn" data-pos="top-left" role="radio" aria-checked="false" title="Góc trên trái">↖</button>
+              <button type="button" class="pos-btn" data-pos="top-center" role="radio" aria-checked="false" title="Trên giữa">↑</button>
+              <button type="button" class="pos-btn" data-pos="top-right" role="radio" aria-checked="false" title="Góc trên phải">↗</button>
+              <button type="button" class="pos-btn" data-pos="bottom-left" role="radio" aria-checked="false" title="Góc dưới trái">↙</button>
+              <button type="button" class="pos-btn" data-pos="center" role="radio" aria-checked="true" title="Chính giữa">•</button>
+              <button type="button" class="pos-btn" data-pos="bottom-right" role="radio" aria-checked="false" title="Góc dưới phải">↘</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="coverSpineTextInput">Chữ dọc trên gáy sách (tùy chọn)</label>
+          <input type="text" id="coverSpineTextInput" maxlength="60" placeholder="Để trống sẽ tự lấy tên tác phẩm">
+        </div>
+
+        <div class="field">
+          <span class="rating-label">Vị trí tên sách trên gáy</span>
+          <div class="spine-align-group" id="coverSpineAlignGroup" role="radiogroup" aria-label="Chọn vị trí tên sách trên gáy">
+            <button type="button" class="spine-align-btn" data-align="top" role="radio" aria-checked="false">Trên</button>
+            <button type="button" class="spine-align-btn" data-align="center" role="radio" aria-checked="true">Giữa</button>
+            <button type="button" class="spine-align-btn" data-align="bottom" role="radio" aria-checked="false">Dưới</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="coverBackBlurbInput">Lời tựa / Giới thiệu phía sau bìa</label>
+          <textarea id="coverBackBlurbInput" rows="3" maxlength="500" placeholder="Đôi lời gửi độc giả ở mặt sau cuốn sách..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="coverBackFooterInput">Câu trích nhỏ / Chữ ký cuối bìa sau</label>
+          <input type="text" id="coverBackFooterInput" maxlength="90" placeholder="Ví dụ: Notestory · Ấn bản đầu tiên">
+        </div>
+      </form>
+    </div>
+    <div class="dialog-footer dialog-footer-split">
+      <button type="button" class="btn btn-secondary" id="btnCoverReset">Đặt lại mặc định</button>
+      <div class="footer-right">
+        <form method="dialog"><button type="submit" class="btn btn-ghost">Đóng</button></form>
+        <button type="button" class="btn btn-primary" id="btnCoverSave">Áp dụng bìa sách</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Confirmation Dialog -->
+  <dialog id="dlgConfirm" class="app-dialog dialog-sm" closedby="any" aria-labelledby="dlgConfirmTitle">
+    <form method="dialog">
+      <div class="dialog-header">
+        <h1 id="dlgConfirmTitle">Xác nhận</h1>
+      </div>
+      <div class="dialog-body">
+        <p id="dlgConfirmMessage">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Hủy</button>
+        <button type="submit" value="confirm" class="btn btn-danger" id="btnConfirmOk">Xóa</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Keyboard Shortcuts Dialog -->
+  <dialog id="dlgShortcuts" class="app-dialog dialog-sm" closedby="any" aria-labelledby="dlgShortcutsTitle">
+    <div class="dialog-header">
+      <h1 id="dlgShortcutsTitle">Phím tắt</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Đóng">✕</button></form>
+    </div>
+    <div class="dialog-body">
+      <dl class="shortcut-list">
+        <div><dt><kbd>Ctrl</kbd> + <kbd>S</kbd></dt><dd>Lưu ngay lập tức</dd></div>
+        <div><dt><kbd>Ctrl</kbd> + <kbd>B</kbd></dt><dd>In đậm đoạn đang chọn</dd></div>
+        <div><dt><kbd>Ctrl</kbd> + <kbd>I</kbd></dt><dd>In nghiêng đoạn đang chọn</dd></div>
+        <div><dt><kbd>Ctrl</kbd> + <kbd>H</kbd></dt><dd>Mở tìm &amp; thay thế trong chương</dd></div>
+        <div><dt><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></dt><dd>Bật / tắt chế độ tập trung</dd></div>
+        <div><dt><kbd>Ctrl</kbd> + <kbd>\</kbd></dt><dd>Ẩn / hiện thanh bên</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Thoát chế độ tập trung hoặc đóng hộp thoại</dd></div>
+      </dl>
+    </div>
+    <div class="dialog-footer">
+      <form method="dialog"><button type="submit" class="btn btn-secondary">Đã hiểu</button></form>
+    </div>
+  </dialog>
+
+  <!-- Avatar Personalization Dialog (Book Street) -->
+  <dialog id="dlgAvatar" class="app-dialog dialog-wide" closedby="any" aria-labelledby="dlgAvatarTitle">
+    <div class="dialog-header">
+      <h1 id="dlgAvatarTitle">Trang trí nhân vật của bạn</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Đóng">✕</button></form>
+    </div>
+    <div class="dialog-body avatar-studio-grid">
+      <section class="avatar-preview-stage" aria-label="Xem trước nhân vật">
+        <canvas id="avatarPreviewCanvas" width="220" height="240"></canvas>
+        <p class="avatar-preview-name" id="avatarPreviewName">Bạn đọc</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnAvatarRandom">Ngẫu nhiên</button>
+      </section>
+
+      <div class="avatar-controls form-stack">
+        <div class="field-row">
+          <div class="field">
+            <label for="avatarNameInput">Tên hiển thị trên Đường Sách</label>
+            <input type="text" id="avatarNameInput" maxlength="24" placeholder="Ví dụ: An Nhiên (để trống dùng tên mặc định)">
+          </div>
+          <div class="field">
+            <span class="rating-label">Giới tính</span>
+            <div class="avatar-gender-group" id="avatarGenderGroup" role="radiogroup" aria-label="Chọn giới tính">
+              <button type="button" class="spine-align-btn" data-gender="female" role="radio" aria-checked="true">Nữ</button>
+              <button type="button" class="spine-align-btn" data-gender="male" role="radio" aria-checked="false">Nam</button>
+              <button type="button" class="spine-align-btn" data-gender="neutral" role="radio" aria-checked="false">Khác</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="avatarOutfitSelect">Trang phục</label>
+            <select id="avatarOutfitSelect">
+              <option value="aodai">Áo dài Việt Nam</option>
+              <option value="aodai_nam">Áo dài Nam (cách tân)</option>
+              <option value="casual">Áo thun &amp; Quần dài</option>
+              <option value="shirt">Sơ mi thanh lịch</option>
+              <option value="hoodie">Hoodie năng động</option>
+              <option value="dress">Váy / Đầm dạo phố</option>
+              <option value="vest">Áo khoác / Vest</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="avatarHairStyleSelect">Kiểu tóc</label>
+            <select id="avatarHairStyleSelect">
+              <option value="long">Tóc dài thẳng</option>
+              <option value="wavy">Tóc xoăn bồng</option>
+              <option value="bob">Tóc bob ngang vai</option>
+              <option value="bun">Tóc búi cao</option>
+              <option value="ponytail">Tóc đuôi ngựa</option>
+              <option value="short">Tóc ngắn gọn</option>
+              <option value="sidepart">Rẽ ngôi lịch lãm</option>
+              <option value="layered">Tóc layer hiện đại</option>
+              <option value="buzz">Gọn cá tính</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="avatarHatSelect">Mũ &amp; Phụ kiện đầu</label>
+            <select id="avatarHatSelect">
+              <option value="none">Không dùng</option>
+              <option value="nonla">Nón lá Việt Nam</option>
+              <option value="khanxep">Khăn đóng / Mấn Tết</option>
+              <option value="beret">Mũ nồi nghệ sĩ</option>
+              <option value="cap">Mũ lưỡi trai</option>
+              <option value="fedora">Mũ phớt cổ điển</option>
+              <option value="bow">Nơ tóc / Kẹp hoa</option>
+              <option value="headband">Băng đô vải</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="avatarAccessorySelect">Phụ kiện cá nhân</label>
+            <select id="avatarAccessorySelect">
+              <option value="none">Không dùng</option>
+              <option value="glasses">Kính tròn trí thức</option>
+              <option value="sunglasses">Kính râm dạo phố</option>
+              <option value="scarf">Khăn choàng cổ</option>
+              <option value="necklace">Vòng cổ ngọc</option>
+              <option value="watch">Đồng hồ đeo tay</option>
+              <option value="earrings">Khuyên tai vàng</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="rating-label">Màu da</span>
+          <div class="swatch-row" id="avatarSkinSwatches" role="radiogroup" aria-label="Chọn màu da"></div>
+        </div>
+
+        <div class="field">
+          <span class="rating-label">Màu tóc</span>
+          <div class="swatch-row" id="avatarHairSwatches" role="radiogroup" aria-label="Chọn màu tóc"></div>
+        </div>
+
+        <div class="field">
+          <span class="rating-label">Màu áo / Áo dài</span>
+          <div class="swatch-row" id="avatarShirtSwatches" role="radiogroup" aria-label="Chọn màu áo"></div>
+        </div>
+
+        <div class="field">
+          <span class="rating-label">Màu quần / Quần lụa</span>
+          <div class="swatch-row" id="avatarPantsSwatches" role="radiogroup" aria-label="Chọn màu quần"></div>
+        </div>
+
+        <div class="field">
+          <span class="rating-label">Vật phẩm cầm tay</span>
+          <div class="avatar-prop-group" id="avatarPropGroup" role="radiogroup" aria-label="Chọn vật phẩm cầm tay">
+            <button type="button" class="spine-align-btn" data-prop="none" role="radio" aria-checked="false">Không</button>
+            <button type="button" class="spine-align-btn" data-prop="book" role="radio" aria-checked="true">📖 Sách</button>
+            <button type="button" class="spine-align-btn" data-prop="coffee" role="radio" aria-checked="false">☕ Cà phê</button>
+            <button type="button" class="spine-align-btn" data-prop="umbrella" role="radio" aria-checked="false">☂ Dù</button>
+            <button type="button" class="spine-align-btn" data-prop="tote" role="radio" aria-checked="false">👜 Túi vải</button>
+            <button type="button" class="spine-align-btn" data-prop="camera" role="radio" aria-checked="false">📷 Máy ảnh</button>
+            <button type="button" class="spine-align-btn" data-prop="fan" role="radio" aria-checked="false">🪭 Quạt giấy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <form method="dialog"><button type="submit" class="btn btn-ghost">Hủy</button></form>
+      <button type="button" class="btn btn-primary" id="btnAvatarSave">Lưu nhân vật</button>
+    </div>
+  </dialog>
+
+  <!-- Share Story Dialog (Facebook-inspired) -->
+  <dialog id="dlgShare" class="app-dialog dialog-sm" closedby="any" aria-labelledby="dlgShareTitle">
+    <div class="dialog-header">
+      <h1 id="dlgShareTitle">Chia sẻ câu chuyện</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Đóng">✕</button></form>
+    </div>
+    <div class="dialog-body form-stack">
+      <div class="share-preview-card">
+        <strong id="shareStoryTitle">Tên câu chuyện</strong>
+        <span class="share-preview-author" id="shareStoryAuthor">Kênh: Notestory</span>
+      </div>
+      <div class="field">
+        <label for="shareLinkInput">Liên kết câu chuyện</label>
+        <div class="share-link-row">
+          <input type="text" id="shareLinkInput" readonly>
+          <button type="button" class="btn btn-primary btn-sm" id="btnShareCopyLink">Sao chép</button>
+        </div>
+      </div>
+      <div class="share-quick-grid">
+        <button type="button" class="btn social-share-fb-btn" id="btnShareFacebook">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor">
+            <path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V22h3.4z"></path>
+          </svg>
+          <span>Chia sẻ lên Facebook</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnShareCopyExcerpt">Sao chép trích đoạn</button>
+        <button type="button" class="btn btn-secondary" id="btnShareNative" hidden>Chia sẻ qua thiết bị</button>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <form method="dialog"><button type="submit" class="btn btn-secondary">Đóng</button></form>
+    </div>
+  </dialog>
+
+  <!-- Dedicated Print Container (visible only when printing) -->
+  <div id="printContainer" class="print-only" aria-hidden="true"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
