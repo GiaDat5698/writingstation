@@ -1432,7 +1432,7 @@ function update(dt) {
   } else if (wasMovingLastFrame) {
     wasMovingLastFrame = false;
     broadcast({ type: 'pos', ...getLocalPresenceState() });
-    if (realtimeClient && performance.now() - lastPresenceTrackTs > 1200) {
+    if (realtimeClient && performance.now() - lastPresenceTrackTs > 25000) {
       lastPresenceTrackTs = performance.now();
       realtimeClient.trackPresence();
     }

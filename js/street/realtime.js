@@ -9,6 +9,7 @@ const SUPABASE_PROJECT_REF = 'fvqrzisizbpdjrqfpfxs';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Ir8LUzrcePVDPdm1xH_D5g_Hpsi67la';
 const REALTIME_TOPIC = 'realtime:duong-sach-nguyen-van-binh';
 const HEARTBEAT_MS = 25000;
+const PRESENCE_MIN_INTERVAL_MS = 25000;
 const RECONNECT_STEPS_MS = [1500, 3000, 6000, 12000];
 
 function buildRealtimeWsUrl() {
@@ -34,6 +35,7 @@ export function createStreetRealtime({
   let status = 'offline';
   let joinRef = null;
   let lastPongTs = 0;
+  let lastTrackTs = 0;
   let joinRetryTimer = null;
   let listenersBound = false;
 
@@ -127,17 +129,20 @@ export function createStreetRealtime({
     }, delay);
   }
 
-  function trackPresence() {
+  function trackPresence(force = false) {
     if (!joined) return false;
+    const now = Date.now();
+    if (!force && now - lastTrackTs < PRESENCE_MIN_INTERVAL_MS) return false;
     const state = typeof getPresenceState === 'function' ? getPresenceState() : null;
     if (!state) return false;
+    lastTrackTs = now;
     return sendFrame({
       topic: REALTIME_TOPIC,
       event: 'presence',
       payload: {
         type: 'presence',
         event: 'track',
-        payload: { ...state, senderId: clientId, ts: Date.now() },
+        payload: { ...state, senderId: clientId, ts: now },
       },
       ref: nextRef(),
       join_ref: joinRef,
@@ -265,13 +270,13 @@ export function createStreetRealtime({
         if (msg.payload?.status === 'ok') {
           joined = true;
           setStatus('online');
-          trackPresence();
+          trackPresence(true);
           send({ type: 'hello', ...(getPresenceState?.() || {}) });
           if (joinRetryTimer) clearTimeout(joinRetryTimer);
           joinRetryTimer = setTimeout(() => {
             joinRetryTimer = null;
             if (joined && shouldRun) {
-              trackPresence();
+              // Broadcast-only retry (presence is already tracked; avoids presence rate limits)
               send({ type: 'hello', ...(getPresenceState?.() || {}) });
             }
           }, 1200);
