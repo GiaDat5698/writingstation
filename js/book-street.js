@@ -32,7 +32,7 @@ import {
   stopFireworks,
   updateFireworks,
 } from './fireworks.js';
-import { getActiveAccount, store } from './state.js';
+import { getActiveAccount, showToast, store } from './state.js';
 import {
   WORLD_W,
   WORLD_H,
@@ -88,6 +88,7 @@ import {
   STARS,
 } from './street/sky-weather.js';
 import { drawStaticGroundSlice } from './street/static-cache.js';
+import { createStreetRealtime } from './street/realtime.js';
 
 import { selectStory } from './story-dialogs.js';
 import {
@@ -288,6 +289,20 @@ let walkTarget = null;
 let activeTarget = null;
 let drawerOpen = false;
 let lastBroadcastTs = 0;
+let lastPresenceTrackTs = 0;
+let wasMovingLastFrame = false;
+let realtimeClient = null;
+let realtimeStatus = 'offline';
+let openPeerId = null;
+const socialFx = []; // floating emoji reaction bursts above avatars
+
+const PEER_ACTIONS = {
+  wave: { emoji: '👋', label: 'Vẫy tay', bubble: (name) => `👋 Chào ${name}!`, toast: (from) => `👋 ${from} vừa vẫy tay chào bạn!` },
+  heart: { emoji: '❤️', label: 'Thả tim', bubble: (name) => `❤️ Gửi tim tới ${name}`, toast: (from) => `❤️ ${from} vừa thả tim cho bạn!` },
+  flower: { emoji: '🌸', label: 'Tặng hoa', bubble: (name) => `🌸 Tặng hoa cho ${name}`, toast: (from) => `🌸 ${from} vừa tặng bạn một bông hoa!` },
+  coffee: { emoji: '☕', label: 'Mời cà phê', bubble: (name) => `☕ Mời ${name} ly cà phê!`, toast: (from) => `☕ ${from} vừa mời bạn ly cà phê sữa đá!` },
+  cheer: { emoji: '👏', label: 'Cổ vũ', bubble: (name) => `👏 Cổ vũ ${name}!`, toast: (from) => `👏 ${from} vừa cổ vũ bạn!` },
+};
 
 // Fireworks show state (🎆 HUD button + gentle auto shells during Tết tracks)
 const FESTIVE_TRACK_IDS = new Set(['tet', 'tet_spring', 'tet_fireworks']);
@@ -699,98 +714,210 @@ function showBubble(entity, text, durationMs = 4500) {
 
 function updateOnlineBadge() {
   const elCount = $('#streetOnlineText');
+  const dot = document.querySelector('.street-online-dot');
+  if (dot) {
+    dot.classList.toggle('is-connecting', realtimeStatus === 'connecting');
+    dot.classList.toggle('is-offline', realtimeStatus === 'offline');
+  }
   if (!elCount) return;
-  const total = npcs.length + 1 + peers.size;
-  const extra = peers.size > 0 ? ` (${peers.size} tab khác)` : '';
-  elCount.textContent = `${total} đang dạo phố${extra} · TP.HCM`;
+  const realCount = 1 + peers.size;
+  const total = npcs.length + realCount;
+  if (realtimeStatus === 'online') {
+    elCount.textContent =
+      peers.size > 0
+        ? `${realCount} bạn đọc thật online · ${total} dạo phố · TP.HCM`
+        : `Trực tuyến · ${total} đang dạo phố · TP.HCM`;
+  } else if (realtimeStatus === 'connecting') {
+    elCount.textContent = `Đang kết nối · ${total} đang dạo phố · TP.HCM`;
+  } else {
+    const extra = peers.size > 0 ? ` (${peers.size} tab khác)` : '';
+    elCount.textContent = `${total} đang dạo phố${extra} · TP.HCM`;
+  }
+}
+
+function getLocalPresenceState() {
+  return {
+    x: Math.round(player.x),
+    y: Math.round(player.y),
+    name: getPlayerName(),
+    shirt: playerAppearance.shirt,
+    appearance: playerAppearance,
+    reading: getPublicReadingLabel(),
+  };
+}
+
+function spawnSocialFx(x, y, emoji, count = 4) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  for (let i = 0; i < count; i++) {
+    socialFx.push({
+      x: x + (Math.random() - 0.5) * 32,
+      y: y - 48 - Math.random() * 14,
+      vx: (Math.random() - 0.5) * 36,
+      vy: -(48 + Math.random() * 34),
+      emoji,
+      life: 0,
+      maxLife: 1.45 + Math.random() * 0.55,
+      size: 16 + Math.random() * 6,
+    });
+  }
+  if (socialFx.length > 60) {
+    socialFx.splice(0, socialFx.length - 60);
+  }
+}
+
+function upsertPeer(senderId, msg, now, fromPresence = false) {
+  if (!senderId || senderId === clientId) return null;
+  const existing = peers.get(senderId) || {
+    id: senderId,
+    x: Number(msg.x) || 610,
+    y: Number(msg.y) || 720,
+    targetX: Number(msg.x) || 610,
+    targetY: Number(msg.y) || 720,
+    name: 'Bạn đọc',
+    shirt: '#3d6ea8',
+    bubble: '',
+    bubbleUntil: 0,
+    lastSeen: now,
+    stepPhase: 0,
+    fromPresence: false,
+    reading: '',
+  };
+  if (Number.isFinite(Number(msg.x))) existing.targetX = Number(msg.x);
+  if (Number.isFinite(Number(msg.y))) existing.targetY = Number(msg.y);
+  if (msg.name) existing.name = String(msg.name).slice(0, 28);
+  if (/^#[0-9a-fA-F]{6}$/.test(msg.shirt)) existing.shirt = msg.shirt;
+  if (msg.appearance && typeof msg.appearance === 'object') {
+    existing.appearance = normalizeAppearance(msg.appearance);
+  }
+  if (typeof msg.reading === 'string') {
+    existing.reading = msg.reading.slice(0, 48);
+  }
+  if (fromPresence) existing.fromPresence = true;
+  existing.lastSeen = now;
+  peers.set(senderId, existing);
+  return existing;
 }
 
 function broadcast(payload) {
-  if (!channel) return;
-  try {
-    channel.postMessage({ ...payload, senderId: clientId, ts: Date.now() });
-  } catch {
-    // Ignore
+  if (channel) {
+    try {
+      channel.postMessage({ ...payload, senderId: clientId, ts: Date.now() });
+    } catch {
+      // Ignore
+    }
+  }
+  if (realtimeClient && payload.type !== 'bye') {
+    realtimeClient.send(payload);
+  }
+}
+
+function handleIncomingStreetMessage(msg) {
+  if (!msg || !msg.senderId || msg.senderId === clientId) return;
+  const now = performance.now();
+
+  if (msg.type === 'bye') {
+    peers.delete(msg.senderId);
+    if (openPeerId === msg.senderId) closeStreetDrawer();
+    updateOnlineBadge();
+    return;
+  }
+
+  if (msg.type === 'pos' || msg.type === 'hello') {
+    upsertPeer(msg.senderId, msg, now, false);
+    updateOnlineBadge();
+    if (msg.type === 'hello') {
+      broadcast({ type: 'pos', ...getLocalPresenceState() });
+    }
+  } else if (msg.type === 'chat' && msg.text) {
+    const existing = peers.get(msg.senderId);
+    if (existing) {
+      existing.lastSeen = now;
+      showBubble(existing, msg.text, 5200);
+    }
+  } else if (msg.type === 'interact') {
+    const sender = peers.get(msg.senderId);
+    if (!sender) return;
+    sender.lastSeen = now;
+    const isForMe = msg.targetId === clientId;
+    const targetPeer = isForMe ? player : peers.get(msg.targetId);
+    const meta = PEER_ACTIONS[msg.action];
+    if (msg.action === 'dm' && msg.text) {
+      const cleanTxt = String(msg.text).slice(0, 96);
+      showBubble(sender, `💬 ${cleanTxt}`, 5800);
+      if (isForMe) {
+        spawnSocialFx(player.x, player.y, '💬', 2);
+        showToast(`💬 ${sender.name}: "${cleanTxt}"`, 4800);
+      }
+      return;
+    }
+    if (meta) {
+      const targetName = isForMe ? getPlayerName() : (targetPeer && targetPeer.name) || 'bạn đọc';
+      showBubble(sender, meta.bubble(targetName), 4200);
+      spawnSocialFx(sender.x, sender.y, meta.emoji, 3);
+      if (targetPeer) {
+        spawnSocialFx(targetPeer.x, targetPeer.y, meta.emoji, isForMe ? 6 : 3);
+      }
+      if (isForMe) {
+        showToast(meta.toast(sender.name), 3800);
+      }
+    }
+  } else if (msg.type === 'led' && msg.text) {
+    ledBannerText = String(msg.text).slice(0, 120);
+  } else if (msg.type === 'led_scene' && msg.scene) {
+    if (LED_SCENES.some((sc) => sc.id === msg.scene)) {
+      ledSceneId = msg.scene;
+    }
   }
 }
 
 function setupBroadcastChannel() {
-  if (typeof BroadcastChannel === 'undefined' || channel) return;
-  try {
-    channel = new BroadcastChannel('notestory_book_street_v1');
-    channel.onmessage = (e) => {
-      const msg = e.data;
-      if (!msg || msg.senderId === clientId) return;
-      const now = performance.now();
-
-      if (msg.type === 'bye') {
-        peers.delete(msg.senderId);
-        updateOnlineBadge();
-        return;
-      }
-
-      if (msg.type === 'pos' || msg.type === 'hello') {
-        const existing = peers.get(msg.senderId) || {
-          id: msg.senderId,
-          x: msg.x ?? 610,
-          y: msg.y ?? 720,
-          targetX: msg.x ?? 610,
-          targetY: msg.y ?? 720,
-          name: msg.name || 'Bạn đọc',
-          shirt: msg.shirt || '#3d6ea8',
-          bubble: '',
-          bubbleUntil: 0,
-          lastSeen: now,
-          stepPhase: 0,
-        };
-        existing.targetX = Number(msg.x) || existing.targetX;
-        existing.targetY = Number(msg.y) || existing.targetY;
-        existing.name = String(msg.name || existing.name).slice(0, 28);
-        existing.shirt = /^#[0-9a-fA-F]{6}$/.test(msg.shirt) ? msg.shirt : existing.shirt;
-        if (msg.appearance && typeof msg.appearance === 'object') {
-          existing.appearance = normalizeAppearance(msg.appearance);
-        }
-        if (typeof msg.reading === 'string') {
-          existing.reading = msg.reading.slice(0, 32);
-        }
-        existing.lastSeen = now;
-        peers.set(msg.senderId, existing);
-        updateOnlineBadge();
-        if (msg.type === 'hello') {
-          broadcast({
-            type: 'pos',
-            x: Math.round(player.x),
-            y: Math.round(player.y),
-            name: getPlayerName(),
-            shirt: playerAppearance.shirt,
-            appearance: playerAppearance, reading: getPublicReadingLabel(),
-          });
-        }
-      } else if (msg.type === 'chat' && msg.text) {
-        const existing = peers.get(msg.senderId);
-        if (existing) {
-          existing.lastSeen = now;
-          showBubble(existing, msg.text, 5200);
-        }
-      } else if (msg.type === 'led' && msg.text) {
-        ledBannerText = String(msg.text).slice(0, 120);
-      } else if (msg.type === 'led_scene' && msg.scene) {
-        if (LED_SCENES.some((sc) => sc.id === msg.scene)) {
-          ledSceneId = msg.scene;
-        }
-      }
-    };
-    broadcast({
-      type: 'hello',
-      x: Math.round(player.x),
-      y: Math.round(player.y),
-      name: getPlayerName(),
-      shirt: playerAppearance.shirt,
-      appearance: playerAppearance, reading: getPublicReadingLabel(),
-    });
-  } catch {
-    channel = null;
+  if (typeof BroadcastChannel !== 'undefined' && !channel) {
+    try {
+      channel = new BroadcastChannel('notestory_book_street_v1');
+      channel.onmessage = (e) => handleIncomingStreetMessage(e.data);
+      channel.postMessage({ type: 'hello', ...getLocalPresenceState(), senderId: clientId, ts: Date.now() });
+    } catch {
+      channel = null;
+    }
   }
+
+  if (!realtimeClient) {
+    realtimeClient = createStreetRealtime({
+      clientId,
+      getPresenceState: getLocalPresenceState,
+      onMessage: handleIncomingStreetMessage,
+      onPresenceSync: (list) => {
+        const now = performance.now();
+        for (const item of list) {
+          upsertPeer(item.id, item, now, true);
+        }
+        updateOnlineBadge();
+      },
+      onPresenceJoin: (item) => {
+        const isNew = !peers.has(item.id);
+        const peer = upsertPeer(item.id, item, performance.now(), true);
+        if (peer && isNew) {
+          showToast(`✨ ${peer.name} vừa vào Đường Sách!`, 3200);
+          spawnSocialFx(peer.x, peer.y, '✨', 3);
+        }
+        updateOnlineBadge();
+      },
+      onPresenceLeave: (id) => {
+        if (!id || id === clientId) return;
+        const removed = peers.get(id);
+        if (removed) {
+          peers.delete(id);
+          if (openPeerId === id) closeStreetDrawer();
+          updateOnlineBadge();
+        }
+      },
+      onStatusChange: (nextStatus) => {
+        realtimeStatus = nextStatus;
+        updateOnlineBadge();
+      },
+    });
+  }
+  realtimeClient.connect();
 }
 
 function openBookFromStreet(item) {
@@ -805,8 +932,122 @@ function openBookFromStreet(item) {
 
 function closeStreetDrawer() {
   drawerOpen = false;
+  openPeerId = null;
   const d = $('#streetDrawer');
   if (d) d.hidden = true;
+}
+
+function sendPeerInteraction(peer, action, text = '') {
+  if (!peer) return;
+  if (action === 'dm') {
+    const clean = String(text || '').trim().slice(0, 96);
+    if (!clean) return;
+    showBubble(player, `💬 ${peer.name}: ${clean}`, 4800);
+    spawnSocialFx(player.x, player.y, '💬', 2);
+    spawnSocialFx(peer.x, peer.y, '💬', 2);
+    broadcast({ type: 'interact', targetId: peer.id, action: 'dm', text: clean });
+    showToast(`Đã gửi lời nhắn cho ${peer.name}!`, 2600);
+    return;
+  }
+  const meta = PEER_ACTIONS[action];
+  if (!meta) return;
+  showBubble(player, meta.bubble(peer.name), 4200);
+  spawnSocialFx(player.x, player.y, meta.emoji, 3);
+  spawnSocialFx(peer.x, peer.y, meta.emoji, 5);
+  broadcast({ type: 'interact', targetId: peer.id, action });
+  showToast(`Đã ${meta.label.toLowerCase()} với ${peer.name}!`, 2600);
+}
+
+function findMatchingBookByLabel(readingLabel) {
+  if (!readingLabel) return null;
+  const clean = String(readingLabel).replace(/^📖\s*/, '').trim().toLowerCase();
+  if (!clean) return null;
+  const all = [
+    ...(store.state.stories || []).map((s) => ({ source: 'mine', id: s.id, title: s.title, author: s.author || 'Bạn', genre: s.genre, raw: s })),
+    ...DISCOVER_CATALOG.map((c) => ({ source: 'catalog', id: c.id, title: c.title, author: c.author, genre: c.genre, raw: c })),
+    ...SCIENCE_CATALOG.map((c) => ({ source: 'catalog', id: c.id, title: c.title, author: c.author, genre: c.genre, raw: c })),
+    ...RELIGION_CATALOG.map((c) => ({ source: 'catalog', id: c.id, title: c.title, author: c.author, genre: c.genre, raw: c })),
+  ];
+  return (
+    all.find((b) => String(b.title || '').toLowerCase() === clean) ||
+    all.find((b) => clean.length >= 4 && String(b.title || '').toLowerCase().includes(clean.replace(/…$/, ''))) ||
+    null
+  );
+}
+
+function openPeerDrawer(peer) {
+  drawerOpen = true;
+  openPeerId = peer.id;
+  const drawer = $('#streetDrawer');
+  if (!drawer) return;
+  drawer.hidden = false;
+  $('#streetDrawerKicker').textContent = 'Bạn đọc trực tuyến';
+  $('#streetDrawerTitle').textContent = peer.name;
+  $('#streetDrawerDesc').textContent = peer.reading
+    ? `Đang đọc: ${peer.reading.replace(/^📖\s*/, '')}`
+    : 'Đang dạo Đường Sách Nguyễn Văn Bình — gửi một lời chào nhé!';
+
+  const list = $('#streetDrawerList');
+  const dmInput = el('input', {
+    type: 'text',
+    className: 'peer-dm-input',
+    maxlength: '96',
+    placeholder: `Nhắn nhanh cho ${peer.name}...`,
+  });
+  const dmForm = el(
+    'form',
+    {
+      className: 'peer-dm-form',
+      onSubmit: (e) => {
+        e.preventDefault();
+        const txt = dmInput.value.trim();
+        if (!txt) return;
+        dmInput.value = '';
+        sendPeerInteraction(peer, 'dm', txt);
+      },
+    },
+    [
+      dmInput,
+      el('button', { type: 'submit', className: 'btn btn-primary btn-sm', text: 'Gửi' }),
+    ]
+  );
+
+  const nodes = [
+    el('div', { className: 'street-drawer-card' }, [
+      el('div', { className: 'peer-online-pill', text: realtimeStatus === 'online' ? '● Đang trực tuyến (Supabase Realtime)' : '● Cùng trình duyệt' }),
+      el('div', { className: 'peer-action-grid' },
+        Object.entries(PEER_ACTIONS).map(([actionKey, meta]) =>
+          el('button', {
+            type: 'button',
+            className: 'btn btn-secondary btn-sm',
+            text: `${meta.emoji} ${meta.label}`,
+            onClick: () => sendPeerInteraction(peer, actionKey),
+          })
+        )
+      ),
+      dmForm,
+    ]),
+  ];
+
+  const matchedBook = findMatchingBookByLabel(peer.reading);
+  if (matchedBook) {
+    nodes.push(
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'street-book-item',
+          onClick: () => openBookFromStreet(matchedBook),
+        },
+        [
+          el('strong', { text: `📖 ${matchedBook.title}` }),
+          el('span', { text: `${peer.name} đang đọc · Bấm để mở đọc cùng` }),
+        ]
+      )
+    );
+  }
+
+  list.replaceChildren(...nodes);
 }
 
 function openKioskDrawer(kiosk) {
@@ -1060,7 +1301,8 @@ function openCatDrawer(cat, action = 'pet') {
 
 function triggerInteract() {
   if (!activeTarget) return;
-  if (activeTarget.kind === 'kiosk') openKioskDrawer(activeTarget.ref);
+  if (activeTarget.kind === 'peer') openPeerDrawer(activeTarget.ref);
+  else if (activeTarget.kind === 'kiosk') openKioskDrawer(activeTarget.ref);
   else if (activeTarget.kind === 'stage') openStageDrawer();
   else if (activeTarget.kind === 'cat') openCatDrawer(activeTarget.ref);
   else if (activeTarget.kind === 'npc') openNpcDrawer(activeTarget.ref);
@@ -1152,18 +1394,19 @@ function update(dt) {
   player.lean += (targetLean - player.lean) * (1 - Math.exp(-10 * dt));
 
   if (curSpeed > 4) {
+    wasMovingLastFrame = true;
     player.stepPhase += dt * (4.2 + moveRatio * 6.8);
     const now = performance.now();
-    if (now - lastBroadcastTs > 90) {
+    if (now - lastBroadcastTs > 95) {
       lastBroadcastTs = now;
-      broadcast({
-        type: 'pos',
-        x: Math.round(player.x),
-        y: Math.round(player.y),
-        name: getPlayerName(),
-        shirt: playerAppearance.shirt,
-        appearance: playerAppearance, reading: getPublicReadingLabel(),
-      });
+      broadcast({ type: 'pos', ...getLocalPresenceState() });
+    }
+  } else if (wasMovingLastFrame) {
+    wasMovingLastFrame = false;
+    broadcast({ type: 'pos', ...getLocalPresenceState() });
+    if (realtimeClient && performance.now() - lastPresenceTrackTs > 1200) {
+      lastPresenceTrackTs = performance.now();
+      realtimeClient.trackPresence();
     }
   }
 
@@ -1314,20 +1557,42 @@ function update(dt) {
 
   let peerChanged = false;
   for (const [id, p] of peers.entries()) {
-    if (now - p.lastSeen > 15000) {
+    const ttl = p.fromPresence && realtimeStatus === 'online' ? 900000 : 18000;
+    if (now - p.lastSeen > ttl) {
       peers.delete(id);
+      if (openPeerId === id) closeStreetDrawer();
       peerChanged = true;
       continue;
     }
     const tx = p.targetX - p.x;
     const ty = p.targetY - p.y;
-    if (Math.hypot(tx, ty) > 2) {
+    const dist = Math.hypot(tx, ty);
+    if (dist > 2) {
       p.x += tx * Math.min(1, dt * 10);
       p.y += ty * Math.min(1, dt * 10);
       p.stepPhase += dt * 9;
+      p.vx = tx * 4;
+      p.vy = ty * 4;
+      p.moveBlend = Math.min(1, (p.moveBlend || 0) + dt * 6);
+    } else {
+      p.vx = 0;
+      p.vy = 0;
+      p.moveBlend = Math.max(0, (p.moveBlend || 0) - dt * 5);
     }
   }
   if (peerChanged) updateOnlineBadge();
+
+  for (let i = socialFx.length - 1; i >= 0; i--) {
+    const fx = socialFx[i];
+    fx.life += dt;
+    if (fx.life >= fx.maxLife) {
+      socialFx.splice(i, 1);
+      continue;
+    }
+    fx.x += fx.vx * dt;
+    fx.y += fx.vy * dt;
+    fx.vy *= 0.96;
+  }
 
   if (weather !== 'rain') {
     const leafWind = 0.55 + windNow * 0.85;
@@ -1381,6 +1646,13 @@ function update(dt) {
       best = { kind: 'kiosk', ref: k };
     }
   }
+  for (const p of peers.values()) {
+    const d = Math.hypot(player.x - p.x, player.y - p.y);
+    if (d < 92 && d < bestDist) {
+      bestDist = d;
+      best = { kind: 'peer', ref: p };
+    }
+  }
   for (const n of npcs) {
     const d = Math.hypot(player.x - n.x, player.y - n.y);
     if (d < 82 && d < bestDist) {
@@ -1410,7 +1682,9 @@ function update(dt) {
   if (cachedPromptBtn && cachedPromptLbl) {
     const nextText =
       best && !drawerOpen
-        ? best.kind === 'kiosk'
+        ? best.kind === 'peer'
+          ? `Tương tác với ${best.ref.name} 👋`
+          : best.kind === 'kiosk'
           ? `Mở ${best.ref.shortLabel}`
           : best.kind === 'stage'
           ? 'Mở Sân khấu & Màn hình LED'
@@ -6497,6 +6771,20 @@ function renderFrame() {
     if (g.y + 40 >= viewTop && g.y - 140 <= viewBottom) drawBookStreetGateArch(ctx, g, L);
   }
 
+  // Floating player-to-player reaction emoji bursts
+  if (socialFx.length > 0) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const fx of socialFx) {
+      const alpha = Math.max(0, 1 - fx.life / fx.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `${Math.round(fx.size)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+      ctx.fillText(fx.emoji, fx.x, fx.y);
+      ctx.restore();
+    }
+  }
+
   // Drifting fog mist bands inside world coordinates (cached glow sprites)
   if (weather === 'fog') {
     for (const fb of fogBands) {
@@ -6609,6 +6897,12 @@ function bindStreetEvents() {
         }
         showBubble(a, a.cheers[Math.floor(Math.random() * a.cheers.length)], 3600);
         showBubble(player, '👏 Hò reo cổ vũ hết mình!!', 3200);
+        return;
+      }
+    }
+    for (const p of peers.values()) {
+      if (Math.hypot(pt.x - p.x, pt.y - (p.y - 18)) < 36) {
+        openPeerDrawer(p);
         return;
       }
     }
@@ -6863,14 +7157,8 @@ function openAvatarStudio() {
     saveAppearance(playerAppearance);
     const dot = $('#streetAvatarDot');
     if (dot) dot.style.background = playerAppearance.shirt;
-    broadcast({
-      type: 'pos',
-      x: Math.round(player.x),
-      y: Math.round(player.y),
-      name: getPlayerName(),
-      shirt: playerAppearance.shirt,
-      appearance: playerAppearance, reading: getPublicReadingLabel(),
-    });
+    broadcast({ type: 'pos', ...getLocalPresenceState() });
+    realtimeClient?.trackPresence();
     if ($('#dlgAvatar')?.open) $('#dlgAvatar').close();
   });
 
@@ -6895,6 +7183,7 @@ function openAvatarStudio() {
 
   window.addEventListener('beforeunload', () => {
     broadcast({ type: 'bye' });
+    realtimeClient?.disconnect();
   });
 }
 
@@ -6921,6 +7210,9 @@ export function stopBookStreet() {
   stopStageMusic();
   stopFireworks();
   stopChurchBell();
+  realtimeClient?.disconnect();
+  peers.clear();
+  socialFx.length = 0;
   bellStrikes = [];
   bellSwing = 0;
   bellRingGlow = 0;

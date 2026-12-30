@@ -3,7 +3,7 @@
    Caches the full app shell and ES modules for instant offline use.
    ===================================================================== */
 
-const CACHE_NAME = 'notestory-app-v49';
+const CACHE_NAME = 'notestory-app-v50';
 
 const APP_SHELL = [
   './',
@@ -47,6 +47,7 @@ const APP_SHELL = [
   './js/street-audio.js',
   './js/street/data.js',
   './js/street/physics.js',
+  './js/street/realtime.js',
   './js/street/sky-weather.js',
   './js/street/static-cache.js',
   './js/translate.js',
